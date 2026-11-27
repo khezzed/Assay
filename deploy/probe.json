@@ -1,0 +1,61 @@
+{
+  "network": "studionet",
+  "runner": "py-genlayer:kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+  "probeContract": "0xD25f471Fe531d533b9aeeecb5933c88EF94137f5",
+  "deployTx": "0x280cdfe1c8c475733e362f0ac56d0ebd67813aacf2ba59f025279ee9cdb303fc",
+  "probedAt": "2026-11-27T17:32:12.095Z",
+  "results": [
+    {
+      "label": "github-llmc-pinned",
+      "url": "https://raw.githubusercontent.com/karpathy/llm.c/f1e2ace651495b74ae22d45d1723443fd00ecd3a/README.md",
+      "txHash": "0x52b19da316366ea5e6af94e1f9b84e083aa3ef13654049dc3569f81816a0064a",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x52b19da316366ea5e6af94e1f9b84e083aa3ef13654049dc3569f81816a0064a",
+      "ok": true,
+      "result": {
+        "bytes": 16466,
+        "preview": "# llm.c\n\nLLMs in simple, pure C/CUDA with no need for 245MB of PyTorch or 107MB of cPython. Current focus is on pretrain",
+        "sha256_prefix": "a1a9b1703e937881",
+        "status": 200
+      }
+    },
+    {
+      "label": "arxiv-vllm-2309.06180v1",
+      "url": "https://export.arxiv.org/api/query?id_list=2309.06180v1",
+      "txHash": "0x413f3645d518c723f896de9476c7d34611f84f709ff6904ba528c091f3edd3d9",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x413f3645d518c723f896de9476c7d34611f84f709ff6904ba528c091f3edd3d9",
+      "ok": true,
+      "result": {
+        "bytes": 3060,
+        "preview": "<?xml version='1.0' encoding='UTF-8'?>\n<feed xmlns:opensearch=\"http://a9.com/-/spec/opensearch/1.1/\" xmlns:arxiv=\"http:/",
+        "sha256_prefix": "a90ad88dc548c983",
+        "status": 200
+      }
+    },
+    {
+      "label": "arxiv-flashattn-2205.14135v2",
+      "url": "https://export.arxiv.org/api/query?id_list=2205.14135v2",
+      "txHash": "0x44d8fbcd36af05fe4ecd228a1e530ff6e09b633d52d7385347861f4b16af6437",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x44d8fbcd36af05fe4ecd228a1e530ff6e09b633d52d7385347861f4b16af6437",
+      "ok": true,
+      "result": {
+        "bytes": 3243,
+        "preview": "<?xml version='1.0' encoding='UTF-8'?>\n<feed xmlns:opensearch=\"http://a9.com/-/spec/opensearch/1.1/\" xmlns:arxiv=\"http:/",
+        "sha256_prefix": "1fb2cbab427f25cb",
+        "status": 200
+      }
+    },
+    {
+      "label": "github-lmeval-pinned",
+      "url": "https://raw.githubusercontent.com/EleutherAI/lm-evaluation-harness/d6de81643928d653435c431bae19945d41d32520/README.md",
+      "txHash": "0x1ae58064b00b535faef56cee3ab960cae6a632e01a9e75c0f96c5da9b228d15d",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x1ae58064b00b535faef56cee3ab960cae6a632e01a9e75c0f96c5da9b228d15d",
+      "ok": true,
+      "result": {
+        "bytes": 60868,
+        "preview": "# Language Model Evaluation Harness\n\n[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.10256836.svg)](https://doi.org/",
+        "sha256_prefix": "82fc8a5364bffd09",
+        "status": 200
+      }
+    }
+  ]
+}

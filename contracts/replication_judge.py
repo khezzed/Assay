@@ -70,8 +70,10 @@ def _extract_relevant_slice(raw_text: str, keywords: list[str], max_chars: int =
     return sliced, digest
 
 
-def _parse_llm_json(raw: str) -> dict:
-    s = (raw or "").strip()
+def _parse_llm_json(raw) -> dict:
+    if isinstance(raw, dict):
+        return raw
+    s = str(raw or "").strip()
     if s.startswith("```"):
         s = re.sub(r"^```(?:json)?\s*", "", s)
         s = re.sub(r"\s*```$", "", s)

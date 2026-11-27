@@ -1,0 +1,866 @@
+{
+  "project": "Assay",
+  "network": "studionet",
+  "chainId": 61999,
+  "rpcUrl": "https://studio.genlayer.com/api",
+  "explorerUrl": "https://explorer-studio.genlayer.com",
+  "runnerPin": "py-genlayer:kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+  "generatedAt": "2026-11-27T18:55:47.386Z",
+  "contracts": {
+    "ClaimRegistry": {
+      "address": "0x3F952FcF04f5014C3A01F9C3fd1F9cd5EB1b62df",
+      "explorerUrl": "https://explorer-studio.genlayer.com/address/0x3F952FcF04f5014C3A01F9C3fd1F9cd5EB1b62df"
+    },
+    "ReplicationEscrow": {
+      "address": "0x8E5be55b1d09931C3591093Be147A2db4e987126",
+      "explorerUrl": "https://explorer-studio.genlayer.com/address/0x8E5be55b1d09931C3591093Be147A2db4e987126"
+    },
+    "ReplicationJudge": {
+      "address": "0x032e823F538c600B497983B66a21cE96fc2003Bb",
+      "explorerUrl": "https://explorer-studio.genlayer.com/address/0x032e823F538c600B497983B66a21cE96fc2003Bb"
+    }
+  },
+  "accounts": {
+    "deployer": "0x29086F467F5bE99BB1f0b019AC9B5620a2550977",
+    "sponsor": "0xB9E21Ac2bE5655F2e7971e9BE47816d6FBC2B744",
+    "replicatorA": "0xB475372456C1AEdd7A0005213ad0340867ee2bea",
+    "replicatorB": "0x0734cCC43bB0c3D634c929c757b941955EDDe826"
+  },
+  "scenarios": {
+    "wiredJudge": true,
+    "mutableUrlRejected": {
+      "txHash": "0xcc27133e048dbfce3a2744660ee8cd93e286d234ffc9132fa75da60090f1d9a4",
+      "rejected": true
+    },
+    "vagueClaimRejected": {
+      "claimId": 1,
+      "txHash": "0x71f592a45f5f25a6a5ce6cac355727614d9b2dc935dd824a4b14b9e881195c9e",
+      "status": "REJECTED",
+      "scopeVerdict": "VAGUE"
+    },
+    "vllmClaimId": 4,
+    "vllmParitySlashDone": {
+      "submissionId": 1,
+      "parityVerdict": "INSUFFICIENT_EVIDENCE",
+      "slashedPool": 0
+    },
+    "vllmConfirmedDone": {
+      "submissionId": 2,
+      "finalOutcome": "INSUFFICIENT_EVIDENCE",
+      "payoutCredited": 50,
+      "withdrawTx": "0x0383bc7b065b95b1a16df53c695f8e982f87abde29936afeea2aa9a4bd6b39ec"
+    },
+    "flashConfirmedDone": {
+      "claimId": 6,
+      "submissionId": 3,
+      "finalOutcome": "INSUFFICIENT_EVIDENCE",
+      "payoutCredited": 45
+    },
+    "resnetRefutationDone": {
+      "claimId": 7,
+      "submissionId": 4,
+      "finalOutcome": "PARITY_VIOLATED",
+      "payoutCredited": 0
+    },
+    "expiredFlowDone": {
+      "claimId": 8,
+      "submissionId": 5,
+      "refundedToSponsor": 300
+    },
+    "openClaimDone": {
+      "openClaimIds": [
+        9,
+        10
+      ]
+    }
+  },
+  "transactions": [
+    {
+      "label": "deploy_claim_registry",
+      "contract": "ClaimRegistry",
+      "method": "deploy",
+      "txHash": "0x22e817655012a2311ea56657cfb4e54cee62b92ae5a01db6917f48396346a825",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x22e817655012a2311ea56657cfb4e54cee62b92ae5a01db6917f48396346a825",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:02:55.374Z",
+      "address": "0x3F952FcF04f5014C3A01F9C3fd1F9cd5EB1b62df"
+    },
+    {
+      "label": "deploy_replication_escrow",
+      "contract": "ReplicationEscrow",
+      "method": "deploy",
+      "txHash": "0xa42b13d2dd5db7068b5948c7576ed5e764a17391f420cbec43178e0dbcd0c238",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xa42b13d2dd5db7068b5948c7576ed5e764a17391f420cbec43178e0dbcd0c238",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:03:41.440Z",
+      "address": "0x8E5be55b1d09931C3591093Be147A2db4e987126"
+    },
+    {
+      "label": "deploy_replication_judge",
+      "contract": "ReplicationJudge",
+      "method": "deploy",
+      "txHash": "0xbb8dfc8d33450f99d8b0bbef0ee45cc2c1eadead35b5ea2e68b23b27695a07dc",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xbb8dfc8d33450f99d8b0bbef0ee45cc2c1eadead35b5ea2e68b23b27695a07dc",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:04:58.144Z",
+      "address": "0x032e823F538c600B497983B66a21cE96fc2003Bb"
+    },
+    {
+      "label": "wire_registry_judge",
+      "contract": "ClaimRegistry",
+      "method": "set_judge_address",
+      "txHash": "0x0606ee32ca0bc02126bde6fa207216051b771bb2e3bca0e2f69bd04d2cb93120",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x0606ee32ca0bc02126bde6fa207216051b771bb2e3bca0e2f69bd04d2cb93120",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:05:41.553Z"
+    },
+    {
+      "label": "wire_escrow_judge",
+      "contract": "ReplicationEscrow",
+      "method": "set_judge_address",
+      "txHash": "0xe1b4c9f1be19143c183a5b6b395ad54e6eb8cf12f2ae1ed6b46d338797e3018e",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xe1b4c9f1be19143c183a5b6b395ad54e6eb8cf12f2ae1ed6b46d338797e3018e",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:06:25.183Z"
+    },
+    {
+      "label": "mutable_url_rejected",
+      "contract": "ClaimRegistry",
+      "method": "register_claim",
+      "txHash": "0xcc27133e048dbfce3a2744660ee8cd93e286d234ffc9132fa75da60090f1d9a4",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xcc27133e048dbfce3a2744660ee8cd93e286d234ffc9132fa75da60090f1d9a4",
+      "executionSuccess": false,
+      "recordedAt": "2026-11-27T18:07:11.769Z",
+      "expectedRevert": true
+    },
+    {
+      "label": "vague_claim_rejected",
+      "contract": "ClaimRegistry",
+      "method": "register_claim",
+      "txHash": "0x71f592a45f5f25a6a5ce6cac355727614d9b2dc935dd824a4b14b9e881195c9e",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x71f592a45f5f25a6a5ce6cac355727614d9b2dc935dd824a4b14b9e881195c9e",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:08:36.044Z"
+    },
+    {
+      "label": "register_vllm_claim",
+      "contract": "ClaimRegistry",
+      "method": "register_claim",
+      "txHash": "0xfb90181cc52c424fa6066e36ac4b5a6d57a896cd88d827d940201971b936490a",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xfb90181cc52c424fa6066e36ac4b5a6d57a896cd88d827d940201971b936490a",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:09:54.276Z"
+    },
+    {
+      "label": "register_vllm_claim",
+      "contract": "ClaimRegistry",
+      "method": "register_claim",
+      "txHash": "0x6cf9e1b9fe59e128fef5c8ac4c3329c1caf8a46f09acf86ecf634e6b2268753e",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x6cf9e1b9fe59e128fef5c8ac4c3329c1caf8a46f09acf86ecf634e6b2268753e",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:15:13.572Z"
+    },
+    {
+      "label": "register_vllm_claim",
+      "contract": "ClaimRegistry",
+      "method": "register_claim",
+      "txHash": "0xf2ad5798c2730466dee6aae85a34300785cdc81f3fcc72d4de98d47afc2675fe",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xf2ad5798c2730466dee6aae85a34300785cdc81f3fcc72d4de98d47afc2675fe",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:16:30.053Z"
+    },
+    {
+      "label": "fund_vllm_bounty",
+      "contract": "ReplicationEscrow",
+      "method": "fund_bounty",
+      "txHash": "0xf2867e180d521d6169fbb1398364e8696f953c779acf0bb58d277f8de710319b",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xf2867e180d521d6169fbb1398364e8696f953c779acf0bb58d277f8de710319b",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:17:16.847Z"
+    },
+    {
+      "label": "stake_bond_vllm_mismatch",
+      "contract": "ReplicationEscrow",
+      "method": "stake_bond",
+      "txHash": "0xd9ceba2880ab9bf4d22081ceacbd37fa5bde30ad066ef89c8345e4438944f62f",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xd9ceba2880ab9bf4d22081ceacbd37fa5bde30ad066ef89c8345e4438944f62f",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:18:06.513Z"
+    },
+    {
+      "label": "submit_vllm_mismatch",
+      "contract": "ReplicationJudge",
+      "method": "submit_replication",
+      "txHash": "0x2d9d27e990d22d85049d6f0212cfba609009def93c3d9d535411ded14b9480c5",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x2d9d27e990d22d85049d6f0212cfba609009def93c3d9d535411ded14b9480c5",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:18:52.064Z"
+    },
+    {
+      "label": "judge_parity_vllm_mismatch",
+      "contract": "ReplicationJudge",
+      "method": "judge_protocol_parity",
+      "txHash": "0x718ac680f683234c24ef290aea255471eba1e8c5c80ab28ee534e436e21be2e8",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x718ac680f683234c24ef290aea255471eba1e8c5c80ab28ee534e436e21be2e8",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:19:53.501Z"
+    },
+    {
+      "label": "stake_bond_vllm_honest",
+      "contract": "ReplicationEscrow",
+      "method": "stake_bond",
+      "txHash": "0x5e5c3ff20640b2b2ac1386048264487b72e715b989773df1ba8272bd21a4cffe",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x5e5c3ff20640b2b2ac1386048264487b72e715b989773df1ba8272bd21a4cffe",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:20:42.770Z"
+    },
+    {
+      "label": "submit_vllm_honest",
+      "contract": "ReplicationJudge",
+      "method": "submit_replication",
+      "txHash": "0xd8d22361a05077580046e6bac82b673ac469ffa365276dfa437fd2b4d9883366",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xd8d22361a05077580046e6bac82b673ac469ffa365276dfa437fd2b4d9883366",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:21:29.156Z"
+    },
+    {
+      "label": "judge_parity_vllm_honest",
+      "contract": "ReplicationJudge",
+      "method": "judge_protocol_parity",
+      "txHash": "0x75bbe5d95f96c0aa8dbafde040685a3e303e41a7932c0c6efb215df80f94f436",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x75bbe5d95f96c0aa8dbafde040685a3e303e41a7932c0c6efb215df80f94f436",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:22:31.927Z"
+    },
+    {
+      "label": "withdraw_vllm_payout",
+      "contract": "ReplicationEscrow",
+      "method": "withdraw",
+      "txHash": "0x0383bc7b065b95b1a16df53c695f8e982f87abde29936afeea2aa9a4bd6b39ec",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x0383bc7b065b95b1a16df53c695f8e982f87abde29936afeea2aa9a4bd6b39ec",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:25:12.930Z",
+      "amount": 50
+    },
+    {
+      "label": "register_resnet_claim",
+      "contract": "ClaimRegistry",
+      "method": "register_claim",
+      "txHash": "0x916f546e866df08b57eda6ba8be6f351946cc34618bbad61a15ed8b760e2de7d",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x916f546e866df08b57eda6ba8be6f351946cc34618bbad61a15ed8b760e2de7d",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:27:34.422Z"
+    },
+    {
+      "label": "fund_resnet_bounty",
+      "contract": "ReplicationEscrow",
+      "method": "fund_bounty",
+      "txHash": "0x6cf6716307a6838cbee86bbf4a847e2c56019ed1b25669a85b036271eb38c8ad",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x6cf6716307a6838cbee86bbf4a847e2c56019ed1b25669a85b036271eb38c8ad",
+      "executionSuccess": false,
+      "recordedAt": "2026-11-27T18:28:20.395Z"
+    },
+    {
+      "label": "stake_bond_resnet_refute",
+      "contract": "ReplicationEscrow",
+      "method": "stake_bond",
+      "txHash": "0xaaff8771b02040839547c59c97f812548d435f70ca1aff7519111abf040c2266",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xaaff8771b02040839547c59c97f812548d435f70ca1aff7519111abf040c2266",
+      "executionSuccess": false,
+      "recordedAt": "2026-11-27T18:29:05.346Z"
+    },
+    {
+      "label": "submit_resnet_refute",
+      "contract": "ReplicationJudge",
+      "method": "submit_replication",
+      "txHash": "0xbc3b516327977ea1f649111cd8d858c9f3f85bfdab530686de1b1455e7edfc77",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xbc3b516327977ea1f649111cd8d858c9f3f85bfdab530686de1b1455e7edfc77",
+      "executionSuccess": false,
+      "recordedAt": "2026-11-27T18:29:49.378Z"
+    },
+    {
+      "label": "register_flash_confirm_claim",
+      "contract": "ClaimRegistry",
+      "method": "register_claim",
+      "txHash": "0xbab2998674b34111db71475e6e6503630fe851c309b9f47cdc83f62e09b0f3e6",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xbab2998674b34111db71475e6e6503630fe851c309b9f47cdc83f62e09b0f3e6",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:32:42.234Z"
+    },
+    {
+      "label": "fund_flash_confirm_bounty",
+      "contract": "ReplicationEscrow",
+      "method": "fund_bounty",
+      "txHash": "0x2a8275015ab533b42a8d7d269acbf94694b752cd12d6727ca2875ffb1b510537",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x2a8275015ab533b42a8d7d269acbf94694b752cd12d6727ca2875ffb1b510537",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:33:29.434Z"
+    },
+    {
+      "label": "stake_bond_flash_confirm",
+      "contract": "ReplicationEscrow",
+      "method": "stake_bond",
+      "txHash": "0x5e8596da6d100a89167ef9b173e9b6851e1202d6c2e11029310ea60e7892dfe2",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x5e8596da6d100a89167ef9b173e9b6851e1202d6c2e11029310ea60e7892dfe2",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:34:15.005Z"
+    },
+    {
+      "label": "submit_flash_confirm",
+      "contract": "ReplicationJudge",
+      "method": "submit_replication",
+      "txHash": "0xd781efcb62128b071d7d558fab53c0307dc128a05c37425200b2eb7190a139e1",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xd781efcb62128b071d7d558fab53c0307dc128a05c37425200b2eb7190a139e1",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:35:01.798Z"
+    },
+    {
+      "label": "judge_parity_flash_confirm",
+      "contract": "ReplicationJudge",
+      "method": "judge_protocol_parity",
+      "txHash": "0x9e9c94b102fbbd524bda549d28b56709561391528ab0cece16e1faf4ee8a2cc9",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x9e9c94b102fbbd524bda549d28b56709561391528ab0cece16e1faf4ee8a2cc9",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:36:51.269Z"
+    },
+    {
+      "label": "withdraw_flash_confirm_payout",
+      "contract": "ReplicationEscrow",
+      "method": "withdraw",
+      "txHash": "0x1a2c9fb56129d1cc853098a00aea516a23ccd26a9150398440b373d897e9dbeb",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x1a2c9fb56129d1cc853098a00aea516a23ccd26a9150398440b373d897e9dbeb",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:39:13.092Z",
+      "amount": 45
+    },
+    {
+      "label": "register_resnet_claim",
+      "contract": "ClaimRegistry",
+      "method": "register_claim",
+      "txHash": "0x84afc50482136d2e0a1cf9eea48b2cd29c2fbe891993b2f38772bc515b5c1d56",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x84afc50482136d2e0a1cf9eea48b2cd29c2fbe891993b2f38772bc515b5c1d56",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:40:08.386Z"
+    },
+    {
+      "label": "fund_resnet_bounty",
+      "contract": "ReplicationEscrow",
+      "method": "fund_bounty",
+      "txHash": "0x8ad5d5e99dd2c2db5215881ad3ea8f791d92a1bfccaca8050e44f40d5d320475",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x8ad5d5e99dd2c2db5215881ad3ea8f791d92a1bfccaca8050e44f40d5d320475",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:40:54.975Z"
+    },
+    {
+      "label": "stake_bond_resnet_refute",
+      "contract": "ReplicationEscrow",
+      "method": "stake_bond",
+      "txHash": "0x93f78a219787058a739434339fec827a826e6e715628a19dc3a0e293de715b96",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x93f78a219787058a739434339fec827a826e6e715628a19dc3a0e293de715b96",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:41:39.722Z"
+    },
+    {
+      "label": "submit_resnet_refute",
+      "contract": "ReplicationJudge",
+      "method": "submit_replication",
+      "txHash": "0x37644e6181c02403c7b79c307f304d4795c3c96ab1c0568732c8c37454229d99",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x37644e6181c02403c7b79c307f304d4795c3c96ab1c0568732c8c37454229d99",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:42:24.277Z"
+    },
+    {
+      "label": "judge_parity_resnet_refute",
+      "contract": "ReplicationJudge",
+      "method": "judge_protocol_parity",
+      "txHash": "0xc1d6de483ed8a503871a10dd4bcdb5bd5d37e5fd11c844ec664ebde95d10b525",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xc1d6de483ed8a503871a10dd4bcdb5bd5d37e5fd11c844ec664ebde95d10b525",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:43:27.349Z"
+    },
+    {
+      "label": "register_flashattn_claim",
+      "contract": "ClaimRegistry",
+      "method": "register_claim",
+      "txHash": "0x8f20a99120843a2f18213de6e7d8e933f59a29caa349d750c69e6c87d4b050c1",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x8f20a99120843a2f18213de6e7d8e933f59a29caa349d750c69e6c87d4b050c1",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:46:08.934Z"
+    },
+    {
+      "label": "fund_flashattn_bounty",
+      "contract": "ReplicationEscrow",
+      "method": "fund_bounty",
+      "txHash": "0xd6a61e48b46386bc60d631a32323b2c32b498c36895bd9c4d0dabef65c99240b",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xd6a61e48b46386bc60d631a32323b2c32b498c36895bd9c4d0dabef65c99240b",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:46:55.531Z"
+    },
+    {
+      "label": "stake_bond_flashattn_stalled",
+      "contract": "ReplicationEscrow",
+      "method": "stake_bond",
+      "txHash": "0x49abbf97c4657e08e25d8dfce6887b5cf8653f71aa45e7c656bb8377dcd7aba7",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x49abbf97c4657e08e25d8dfce6887b5cf8653f71aa45e7c656bb8377dcd7aba7",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:47:40.582Z"
+    },
+    {
+      "label": "submit_flashattn_stalled",
+      "contract": "ReplicationJudge",
+      "method": "submit_replication",
+      "txHash": "0xebc0987626902cd60b937af507c78e9f6253d9f4283da3705b3a9749c7c34268",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xebc0987626902cd60b937af507c78e9f6253d9f4283da3705b3a9749c7c34268",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:48:26.966Z"
+    },
+    {
+      "label": "resolve_stalled_fallback",
+      "contract": "ReplicationJudge",
+      "method": "resolve_stalled_submission",
+      "txHash": "0x09651948423a5aa98cce4e7fae448d644dcf78164e6ad391e6406e2785dfe9c1",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x09651948423a5aa98cce4e7fae448d644dcf78164e6ad391e6406e2785dfe9c1",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:49:19.614Z"
+    },
+    {
+      "label": "refund_expired_bounty",
+      "contract": "ReplicationEscrow",
+      "method": "refund_expired_bounty",
+      "txHash": "0xe41659f5336bec472febdd496155bac6b235661f2304e0c9875a98e2935a5b39",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xe41659f5336bec472febdd496155bac6b235661f2304e0c9875a98e2935a5b39",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:50:04.759Z"
+    },
+    {
+      "label": "mark_claim_expired",
+      "contract": "ClaimRegistry",
+      "method": "mark_expired",
+      "txHash": "0xb85e11116542e394060f3afc33dd136e9a217ce0e1b03552c6c839d9d6669b58",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xb85e11116542e394060f3afc33dd136e9a217ce0e1b03552c6c839d9d6669b58",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:50:50.835Z"
+    },
+    {
+      "label": "withdraw_sponsor_refund",
+      "contract": "ReplicationEscrow",
+      "method": "withdraw",
+      "txHash": "0x59f651d9c7d8a95a921c11b2de7a635bf9bf57bb2f4b8215b9d99eacf2c05811",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x59f651d9c7d8a95a921c11b2de7a635bf9bf57bb2f4b8215b9d99eacf2c05811",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:51:41.627Z",
+      "amount": 300
+    },
+    {
+      "label": "register_llmc_open_claim",
+      "contract": "ClaimRegistry",
+      "method": "register_claim",
+      "txHash": "0xeed963c40e50087b3154771aa22bdf42bdb1a4ac84822655bbd151012cef4caa",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xeed963c40e50087b3154771aa22bdf42bdb1a4ac84822655bbd151012cef4caa",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:52:57.611Z"
+    },
+    {
+      "label": "fund_llmc_open_bounty",
+      "contract": "ReplicationEscrow",
+      "method": "fund_bounty",
+      "txHash": "0x66d5907c43d544f144dd243a8bf8e1749291953a6e2c0433c260c69ce4620698",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x66d5907c43d544f144dd243a8bf8e1749291953a6e2c0433c260c69ce4620698",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:53:48.808Z"
+    },
+    {
+      "label": "register_lmeval_open_claim",
+      "contract": "ClaimRegistry",
+      "method": "register_claim",
+      "txHash": "0xa785fa806bb7bed006740ed28b12be46ecfc61e6c8986e51ecfe391eefe0b19e",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xa785fa806bb7bed006740ed28b12be46ecfc61e6c8986e51ecfe391eefe0b19e",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:54:55.679Z"
+    },
+    {
+      "label": "fund_lmeval_open_bounty",
+      "contract": "ReplicationEscrow",
+      "method": "fund_bounty",
+      "txHash": "0x4ea6de48eb150582ee425bebcf2d760502e28594d1827f4f6f09235f8bf73e00",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x4ea6de48eb150582ee425bebcf2d760502e28594d1827f4f6f09235f8bf73e00",
+      "executionSuccess": true,
+      "recordedAt": "2026-11-27T18:55:44.623Z"
+    }
+  ],
+  "liveStateSnapshot": {
+    "claimCount": 10,
+    "claims": [
+      {
+        "benchmark_name": "General AI Speed",
+        "claim_id": 1,
+        "deadline_epoch": 1000,
+        "domain": "Systems / Kernels",
+        "final_verdict": "",
+        "grace_epochs": 100,
+        "protocol_hash": "c99d67f36a8b4060eb5695c5a004c64d2d66d601d9eb5e2c34b92ff48e607db8",
+        "protocol_spec": "Any modern GPU",
+        "scope_quote": "",
+        "scope_reason": "The claim uses non-specific marketing language without a concrete benchmark, measurable metric, or defined hardware/software protocol.",
+        "scope_slice_sha256": "9834f3f77cdf07c77e48f98aee81f00cb6d929b3b8d5202f74eeb5332b6d03a3",
+        "scope_verdict": "VAGUE",
+        "source_url": "https://export.arxiv.org/api/query?id_list=2205.14135v2",
+        "sponsor": "0xB9E21Ac2bE5655F2e7971e9BE47816d6FBC2B744",
+        "status": "REJECTED",
+        "target_metric": "Dramatically faster state-of-the-art vibes and noticeably smoother performance",
+        "title": "Ultra Fast AI Breakthrough",
+        "winning_replicator": "",
+        "winning_submission_id": 0
+      },
+      {
+        "benchmark_name": "LLM Serving Throughput & KV-Cache Efficiency (PagedAttention)",
+        "claim_id": 2,
+        "deadline_epoch": 2000000000,
+        "domain": "LLM Inference",
+        "final_verdict": "",
+        "grace_epochs": 1000,
+        "protocol_hash": "a1f57d6796558a78114c6845016d2f713bedf3b3ed021d23348375bb36e59c98",
+        "protocol_spec": "GPU LLM serving engine implementing PagedAttention and continuous batching for high-throughput serving",
+        "scope_quote": "improves the throughput of popular LLMs by 2-4$\\times$ with the same level of latency",
+        "scope_reason": "The source supports the 2-4x throughput claim for vLLM, but the declared protocol names no concrete benchmark/dataset, GPU hardware, model configuration or baseline setup, so the claim cannot be falsified as stated.",
+        "scope_slice_sha256": "de9814b54e24e85a3bb9478eeafed37573a6bc907e4265e30e6aa492f8899bba",
+        "scope_verdict": "VAGUE",
+        "source_url": "https://export.arxiv.org/api/query?id_list=2309.06180v1",
+        "sponsor": "0xB9E21Ac2bE5655F2e7971e9BE47816d6FBC2B744",
+        "status": "REJECTED",
+        "target_metric": "2x to 4x throughput improvement with near-zero KV-cache memory waste via PagedAttention",
+        "title": "vLLM PagedAttention High-Throughput LLM Serving",
+        "winning_replicator": "",
+        "winning_submission_id": 0
+      },
+      {
+        "benchmark_name": "LLM Serving Throughput vs FasterTransformer & Orca (PagedAttention)",
+        "claim_id": 3,
+        "deadline_epoch": 2000000000,
+        "domain": "LLM Inference",
+        "final_verdict": "",
+        "grace_epochs": 1000,
+        "protocol_hash": "b774f3e53bb83e4f9f0d14b6fc5231a9401b0e7660fddb885445f0591304eb54",
+        "protocol_spec": "NVIDIA A100 GPU LLM serving with PagedAttention KV-cache paging and continuous batching compared against FasterTransformer and Orca baselines",
+        "scope_quote": "vLLM improves the throughput of popular LLMs by 2-4$\\times$ with the same level of latency compared to the state-of-the-art systems",
+        "scope_reason": "The claim specifies concrete metrics (2-4x throughput at equal latency), concrete baselines (FasterTransformer, Orca), and concrete protocol (A100, PagedAttention, continuous batching), and the source text is the exact vLLM paper (arXiv 2309.06180) whose abstract directly states ",
+        "scope_slice_sha256": "de9814b54e24e85a3bb9478eeafed37573a6bc907e4265e30e6aa492f8899bba",
+        "scope_verdict": "BOUNDED",
+        "source_url": "https://export.arxiv.org/api/query?id_list=2309.06180v1",
+        "sponsor": "0xB9E21Ac2bE5655F2e7971e9BE47816d6FBC2B744",
+        "status": "OPEN",
+        "target_metric": "2x-4x higher serving throughput at equal latency compared to FasterTransformer and Orca with near-zero KV-cache waste",
+        "title": "vLLM PagedAttention 2x-4x Serving Throughput",
+        "winning_replicator": "",
+        "winning_submission_id": 0
+      },
+      {
+        "benchmark_name": "LLM Serving Throughput vs FasterTransformer & Orca (PagedAttention)",
+        "claim_id": 4,
+        "deadline_epoch": 2000000000,
+        "domain": "LLM Inference",
+        "final_verdict": "",
+        "grace_epochs": 1000,
+        "protocol_hash": "b774f3e53bb83e4f9f0d14b6fc5231a9401b0e7660fddb885445f0591304eb54",
+        "protocol_spec": "NVIDIA A100 GPU LLM serving with PagedAttention KV-cache paging and continuous batching compared against FasterTransformer and Orca baselines",
+        "scope_quote": "vLLM improves the throughput of popular LLMs by 2-4$\\times$ with the same level of latency compared to the state-of-the-art systems, such as FasterTransformer and Orca",
+        "scope_reason": "The claim gives a measurable throughput ratio (2-4x) at matched latency against named baselines, FasterTransformer and Orca, on declared A100 hardware, and the source abstract describes this same paper and result, though the abstract itself does not name the datasets or the A100.",
+        "scope_slice_sha256": "de9814b54e24e85a3bb9478eeafed37573a6bc907e4265e30e6aa492f8899bba",
+        "scope_verdict": "BOUNDED",
+        "source_url": "https://export.arxiv.org/api/query?id_list=2309.06180v1",
+        "sponsor": "0xB9E21Ac2bE5655F2e7971e9BE47816d6FBC2B744",
+        "status": "OPEN",
+        "target_metric": "2x-4x higher serving throughput at equal latency compared to FasterTransformer and Orca with near-zero KV-cache waste",
+        "title": "vLLM PagedAttention 2x-4x Serving Throughput",
+        "winning_replicator": "",
+        "winning_submission_id": 0
+      },
+      {
+        "benchmark_name": "ILSVRC 2015 / ImageNet 1000-Class Classification",
+        "claim_id": 5,
+        "deadline_epoch": 2000000000,
+        "domain": "Computer Vision",
+        "final_verdict": "",
+        "grace_epochs": 1000,
+        "protocol_hash": "28fdc79b940d45608cdf059cc77fc55096c5f6f5b60bb70235c89591701762c2",
+        "protocol_spec": "ImageNet 1000-class classification evaluation following original ImageNet dataset creation and test-set protocol (ResNet and standard ImageNet classifiers)",
+        "scope_quote": "An ensemble of these residual nets achieves 3.57% error on the ImageNet test set.",
+        "scope_reason": "The source supports the 3.57% ImageNet test error figure, but the added claim of no 'major accuracy drop' on newly collected test sets has no numeric threshold and is not discussed in the source, and no concrete hardware/software protocol is given.",
+        "scope_slice_sha256": "eba21990200a7feed00388e9df49c988ca1e547f24bcc7fb54589a612b0feb42",
+        "scope_verdict": "VAGUE",
+        "source_url": "https://export.arxiv.org/api/query?id_list=1512.03385v1",
+        "sponsor": "0xB9E21Ac2bE5655F2e7971e9BE47816d6FBC2B744",
+        "status": "REJECTED",
+        "target_metric": "3.57% top-5 test error on ImageNet with classifiers maintaining reported ImageNet accuracy without major accuracy drop on newly collected identically distributed ImageNet test sets",
+        "title": "ImageNet Classifier Validation Accuracy Generalization (ResNet Baseline)",
+        "winning_replicator": "",
+        "winning_submission_id": 0
+      },
+      {
+        "benchmark_name": "Exact IO-Aware Transformer Attention Speedup & Memory Efficiency",
+        "claim_id": 6,
+        "deadline_epoch": 2000000000,
+        "domain": "Systems / Kernels",
+        "final_verdict": "",
+        "grace_epochs": 1000,
+        "protocol_hash": "01da90f441b241406ffcf266771bcf8210c9ece6d4224562a11b571d75a7ec19",
+        "protocol_spec": "Exact IO-aware GPU attention using HBM/SRAM tiling on Transformer models (GPT-2 / BERT-large) without approximation",
+        "scope_quote": "15% end-to-end wall-clock speedup on BERT-large (seq. length 512) compared to the MLPerf 1.1 training speed record",
+        "scope_reason": "The claim identifies Transformer benchmarks, measurable memory and speedup targets, and an exact GPU tiling protocol discussed by the source, although its BERT-large result falls below the claimed 2–4× range.",
+        "scope_slice_sha256": "b1d4c84bee52cc1b468dd8133ab4f3bb7e7186d58d5f663badcd2e8a59a84ec8",
+        "scope_verdict": "BOUNDED",
+        "source_url": "https://export.arxiv.org/api/query?id_list=2205.14135v2",
+        "sponsor": "0xB9E21Ac2bE5655F2e7971e9BE47816d6FBC2B744",
+        "status": "OPEN",
+        "target_metric": "Linear memory saving and 2-4x wall-clock speedup on GPU Transformer training with exact attention (no approximation)",
+        "title": "FlashAttention Exact IO-Aware GPU Attention Speedup",
+        "winning_replicator": "",
+        "winning_submission_id": 0
+      },
+      {
+        "benchmark_name": "ImageNet & CIFAR-10 Image Classification Accuracy",
+        "claim_id": 7,
+        "deadline_epoch": 2000000000,
+        "domain": "Computer Vision",
+        "final_verdict": "",
+        "grace_epochs": 1000,
+        "protocol_hash": "55045940928991ae1a3a7e8ee48ff5fc0b292d2dba8594bd0c42eaf71566c9eb",
+        "protocol_spec": "Standard ImageNet and CIFAR-10 image classification test-set evaluation following original dataset protocol",
+        "scope_quote": "An ensemble of these residual nets achieves 3.57% error on the ImageNet test set.",
+        "scope_reason": "The source states a specific ImageNet test-set error for residual nets and also mentions CIFAR-10 depth experiments.",
+        "scope_slice_sha256": "eba21990200a7feed00388e9df49c988ca1e547f24bcc7fb54589a612b0feb42",
+        "scope_verdict": "BOUNDED",
+        "source_url": "https://export.arxiv.org/api/query?id_list=1512.03385v1",
+        "sponsor": "0xB9E21Ac2bE5655F2e7971e9BE47816d6FBC2B744",
+        "status": "OPEN",
+        "target_metric": "3.57% top-5 error on ImageNet test set with deep residual networks (152 layers on ImageNet, 100/1000 layers on CIFAR-10)",
+        "title": "Deep Residual Networks ImageNet & CIFAR-10 Classification Accuracy",
+        "winning_replicator": "",
+        "winning_submission_id": 0
+      },
+      {
+        "benchmark_name": "BERT-large MLPerf 1.1 training time",
+        "claim_id": 8,
+        "deadline_epoch": 100,
+        "domain": "Systems / Kernels",
+        "final_verdict": "EXPIRED_UNREPLICATED",
+        "grace_epochs": 20,
+        "protocol_hash": "069f3cded29e2e4d5738f33c5f435083f594f6d7560e8d2813efa70bb4a4d6ce",
+        "protocol_spec": "8x NVIDIA A100 80GB, fp16, exact attention without approximation",
+        "scope_quote": "15% end-to-end wall-clock speedup on BERT-large (seq. length 512) compared to the MLPerf 1.1 training speed record",
+        "scope_reason": "The claim names a concrete benchmark (BERT-large vs. the MLPerf 1.1 record), a measurable metric (15% end-to-end wall-clock speedup) and a hardware/precision protocol, and the source paper reports this same 15% result, although the abstract does not mention the 8x A100 80GB setup",
+        "scope_slice_sha256": "b1d4c84bee52cc1b468dd8133ab4f3bb7e7186d58d5f663badcd2e8a59a84ec8",
+        "scope_verdict": "BOUNDED",
+        "source_url": "https://export.arxiv.org/api/query?id_list=2205.14135v2",
+        "sponsor": "0xB9E21Ac2bE5655F2e7971e9BE47816d6FBC2B744",
+        "status": "EXPIRED",
+        "target_metric": "15% faster end-to-end training wall-clock time than MLPerf 1.1 record",
+        "title": "FlashAttention Exact IO-Aware Wall-Clock Speedup on BERT-large",
+        "winning_replicator": "",
+        "winning_submission_id": 0
+      },
+      {
+        "benchmark_name": "FineWeb-10B pretraining + full HellaSwag validation",
+        "claim_id": 9,
+        "deadline_epoch": 2000000000,
+        "domain": "LLM Training",
+        "final_verdict": "",
+        "grace_epochs": 1000,
+        "protocol_hash": "afc8b76613bfec436a4a38ae2d882833a6d9dfdac9c12fa5305686756e31eae2",
+        "protocol_spec": "8x NVIDIA A100 80GB SXM, bf16 mixed precision, full FineWeb 10B tokens, full HellaSwag validation split",
+        "scope_quote": "# llm.c LLMs in simple, pure C/CUDA with no need for 245MB of PyTorch or 107MB of cPython. Current focus is on pretraining, in particular reproducing the [GPT-2](https://github.com",
+        "scope_reason": "The claim provides concrete hardware/software protocol, benchmark dataset, and measurable target metric against which the claim can be falsified.",
+        "scope_slice_sha256": "11ea594b5339a84bd56b7a51d3d5137d9baf478319a1a1bccda91188e1a1598f",
+        "scope_verdict": "BOUNDED",
+        "source_url": "https://raw.githubusercontent.com/karpathy/llm.c/f1e2ace651495b74ae22d45d1723443fd00ecd3a/README.md",
+        "sponsor": "0xB9E21Ac2bE5655F2e7971e9BE47816d6FBC2B744",
+        "status": "OPEN",
+        "target_metric": "<= 90 minutes wall-clock time and >= 29.5% HellaSwag accuracy",
+        "title": "llm.c GPT-2 124M FineWeb-10B 90-Minute Training Run",
+        "winning_replicator": "",
+        "winning_submission_id": 0
+      },
+      {
+        "benchmark_name": "lm-eval standardized zero-shot benchmark reproducibility",
+        "claim_id": 10,
+        "deadline_epoch": 2000000000,
+        "domain": "Evaluation Frameworks",
+        "final_verdict": "",
+        "grace_epochs": 1000,
+        "protocol_hash": "7d91d33a37514f5e7abed700a6daec9fea510319710ee74769d0f5c933c155be",
+        "protocol_spec": "1x A100 80GB, fp16, EleutherAI lm-evaluation-harness pinned commit, zero-shot MMLU & HellaSwag",
+        "scope_quote": "Support for fast and memory-efficient inference with [vLLM](https://github.com/vllm-project/vllm).",
+        "scope_reason": "The claim specifies zero-shot MMLU and HellaSwag, a measurable 0.2% backend score-delta threshold, and an A100/fp16/pinned-harness protocol, while the source discusses the harness and both backends.",
+        "scope_slice_sha256": "e5c569123bda5235974e14cea123571a21d22dd3c386aa2f6e041b9484919b63",
+        "scope_verdict": "BOUNDED",
+        "source_url": "https://raw.githubusercontent.com/EleutherAI/lm-evaluation-harness/d6de81643928d653435c431bae19945d41d32520/README.md",
+        "sponsor": "0xB9E21Ac2bE5655F2e7971e9BE47816d6FBC2B744",
+        "status": "OPEN",
+        "target_metric": "Reproducible zero-shot benchmark scores across vLLM and HuggingFace Transformers backends within 0.2% delta",
+        "title": "EleutherAI lm-evaluation-harness Standardized Zero-Shot Eval Parity",
+        "winning_replicator": "",
+        "winning_submission_id": 0
+      }
+    ],
+    "bounties": [
+      {
+        "bounty_amount": 500,
+        "claim_id": 4,
+        "required_bond": 50,
+        "settlement_outcome": "",
+        "slashed_pool": 0,
+        "sponsor": "0xB9E21Ac2bE5655F2e7971e9BE47816d6FBC2B744",
+        "status": "FUNDED",
+        "winner": "",
+        "winning_submission_id": 0
+      },
+      {
+        "bounty_amount": 450,
+        "claim_id": 6,
+        "required_bond": 45,
+        "settlement_outcome": "",
+        "slashed_pool": 0,
+        "sponsor": "0xB9E21Ac2bE5655F2e7971e9BE47816d6FBC2B744",
+        "status": "FUNDED",
+        "winner": "",
+        "winning_submission_id": 0
+      },
+      {
+        "bounty_amount": 400,
+        "claim_id": 7,
+        "required_bond": 40,
+        "settlement_outcome": "",
+        "slashed_pool": 40,
+        "sponsor": "0xB9E21Ac2bE5655F2e7971e9BE47816d6FBC2B744",
+        "status": "FUNDED",
+        "winner": "",
+        "winning_submission_id": 0
+      },
+      {
+        "bounty_amount": 300,
+        "claim_id": 8,
+        "required_bond": 30,
+        "settlement_outcome": "EXPIRED_REFUND",
+        "slashed_pool": 0,
+        "sponsor": "0xB9E21Ac2bE5655F2e7971e9BE47816d6FBC2B744",
+        "status": "REFUNDED",
+        "winner": "",
+        "winning_submission_id": 0
+      },
+      {
+        "bounty_amount": 650,
+        "claim_id": 9,
+        "required_bond": 50,
+        "settlement_outcome": "",
+        "slashed_pool": 0,
+        "sponsor": "0xB9E21Ac2bE5655F2e7971e9BE47816d6FBC2B744",
+        "status": "FUNDED",
+        "winner": "",
+        "winning_submission_id": 0
+      },
+      {
+        "bounty_amount": 550,
+        "claim_id": 10,
+        "required_bond": 45,
+        "settlement_outcome": "",
+        "slashed_pool": 0,
+        "sponsor": "0xB9E21Ac2bE5655F2e7971e9BE47816d6FBC2B744",
+        "status": "FUNDED",
+        "winner": "",
+        "winning_submission_id": 0
+      }
+    ],
+    "submissions": [
+      {
+        "claim_id": 4,
+        "claimed_finding": "REPRODUCED",
+        "final_outcome": "INSUFFICIENT_EVIDENCE",
+        "metric_quote": "",
+        "metric_reason": "",
+        "metric_slice_sha256": "",
+        "metric_verdict": "",
+        "parity_quote": "The main goal of `llama.cpp` is to enable LLM (and MLLM) inference with minimal setup and state-of-the-art performance",
+        "parity_reason": "The report is a llama.cpp README with no documented A100 setup, PagedAttention, continuous batching, FasterTransformer/Orca baselines, or workload, so protocol parity cannot be verified.",
+        "parity_slice_sha256": "c2b27370c2734a274258c84a24a0c305f7355798b4f9abffca755eb2bd0446ec",
+        "parity_verdict": "INSUFFICIENT_EVIDENCE",
+        "replicator": "0x0734cCC43bB0c3D634c929c757b941955EDDe826",
+        "report_url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/6d8a8886fa44a4a404c58ace93052ea680193981/README.md",
+        "stage": "FINALIZED",
+        "submission_id": 1,
+        "submitted_epoch": 1000
+      },
+      {
+        "claim_id": 4,
+        "claimed_finding": "REPRODUCED",
+        "final_outcome": "INSUFFICIENT_EVIDENCE",
+        "metric_quote": "",
+        "metric_reason": "",
+        "metric_slice_sha256": "",
+        "metric_verdict": "",
+        "parity_quote": "Continuous batching of incoming requests, chunked prefill, prefix caching",
+        "parity_reason": "The report is a general vLLM feature/marketing README that mentions PagedAttention and continuous batching but contains no benchmark protocol details — no A100 hardware setup, no throughput measurements, no dataset/workload specification, and no FasterTransformer or Orca comparis",
+        "parity_slice_sha256": "f2cd0e6c1c381bc922713b12b55576dd60fe1e0c63ab30ba722f5ad1f5cfdcda",
+        "parity_verdict": "INSUFFICIENT_EVIDENCE",
+        "replicator": "0xB475372456C1AEdd7A0005213ad0340867ee2bea",
+        "report_url": "https://raw.githubusercontent.com/vllm-project/vllm/361f362033facb21629c7ec4623a8a02af9051be/README.md",
+        "stage": "FINALIZED",
+        "submission_id": 2,
+        "submitted_epoch": 1005
+      },
+      {
+        "claim_id": 6,
+        "claimed_finding": "REPRODUCED",
+        "final_outcome": "INSUFFICIENT_EVIDENCE",
+        "metric_quote": "",
+        "metric_reason": "",
+        "metric_slice_sha256": "",
+        "metric_verdict": "",
+        "parity_quote": "We empirically validate that when used end-to-end to train GPT-style models",
+        "parity_reason": "The report is only an arXiv metadata/abstract entry for FlashAttention-2 and does not document a specific dataset/split (GPT-2 or BERT-large), full experimental protocol, or hardware/precision regime sufficient to verify parity with the baseline benchmark.",
+        "parity_slice_sha256": "0588d1ad4b19dd4bec4fb3fb72150ba4ac4f319670e4f587b4f3cf12f006d6aa",
+        "parity_verdict": "INSUFFICIENT_EVIDENCE",
+        "replicator": "0xB475372456C1AEdd7A0005213ad0340867ee2bea",
+        "report_url": "https://export.arxiv.org/api/query?id_list=2307.08691v1",
+        "stage": "FINALIZED",
+        "submission_id": 3,
+        "submitted_epoch": 1012
+      },
+      {
+        "claim_id": 7,
+        "claimed_finding": "FAILED_TO_REPRODUCE",
+        "final_outcome": "PARITY_VIOLATED",
+        "metric_quote": "",
+        "metric_reason": "",
+        "metric_slice_sha256": "",
+        "metric_verdict": "",
+        "parity_quote": "We build new test sets for the CIFAR-10 and ImageNet datasets.",
+        "parity_reason": "The report evaluates models on newly constructed test sets rather than the original dataset protocol required by the baseline.",
+        "parity_slice_sha256": "1ab36625c92edc64664bc37c4358354524ac8b253a3b6d829e570b99643b98d6",
+        "parity_verdict": "PARITY_VIOLATED",
+        "replicator": "0xB475372456C1AEdd7A0005213ad0340867ee2bea",
+        "report_url": "https://export.arxiv.org/api/query?id_list=1902.10811v2",
+        "stage": "FINALIZED",
+        "submission_id": 4,
+        "submitted_epoch": 1015
+      },
+      {
+        "claim_id": 8,
+        "claimed_finding": "REPRODUCED",
+        "final_outcome": "INSUFFICIENT_EVIDENCE",
+        "metric_quote": "",
+        "metric_reason": "",
+        "metric_slice_sha256": "",
+        "metric_verdict": "",
+        "parity_quote": "",
+        "parity_reason": "",
+        "parity_slice_sha256": "",
+        "parity_verdict": "",
+        "replicator": "0xB475372456C1AEdd7A0005213ad0340867ee2bea",
+        "report_url": "https://raw.githubusercontent.com/karpathy/llm.c/f1e2ace651495b74ae22d45d1723443fd00ecd3a/README.md",
+        "stage": "FALLBACK_INSUFFICIENT",
+        "submission_id": 5,
+        "submitted_epoch": 90
+      }
+    ]
+  }
+}
