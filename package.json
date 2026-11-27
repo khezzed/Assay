@@ -1,0 +1,28 @@
+{
+  "name": "assay",
+  "version": "1.0.0",
+  "description": "Assay: Empirical Benchmark & Reproducibility Verification Platform on GenLayer",
+  "type": "module",
+  "scripts": {
+    "probe:studionet": "tsx scripts/probe_studionet.ts",
+    "deploy:studionet": "tsx scripts/deploy_and_seed.ts",
+    "verify:proof": "tsx scripts/verify_proof.ts",
+    "test:unit": "node -e \"const {execFileSync}=require('child_process');const p=process.platform==='win32'?'.venv\\\\Scripts\\\\pytest.exe':'.venv/bin/pytest';execFileSync(p,['tests','-v'],{stdio:'inherit'})\"",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/khezzed/Assay.git"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "genlayer-js": "^2.2.0",
+    "viem": "^2.21.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.8.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}
