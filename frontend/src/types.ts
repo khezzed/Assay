@@ -8,8 +8,9 @@ export interface ClaimRecord {
   target_metric: string;
   protocol_spec: string;
   protocol_hash: string;
-  deadline_epoch: number;
-  grace_epochs: number;
+  created_ts: number;
+  deadline_ts: number;
+  grace_secs: number;
   status: "OPEN" | "REJECTED" | "REPLICATED" | "REFUTED" | "EXPIRED" | string;
   scope_verdict: string;
   scope_quote: string;
@@ -38,7 +39,7 @@ export interface SubmissionRecord {
   replicator: string;
   report_url: string;
   claimed_finding: "REPRODUCED" | "FAILED_TO_REPRODUCE" | string;
-  submitted_epoch: number;
+  submitted_ts: number;
   stage: "SUBMITTED" | "PARITY_JUDGED" | "FINALIZED" | "FALLBACK_INSUFFICIENT" | string;
   parity_verdict: string;
   parity_quote: string;
@@ -64,4 +65,5 @@ export interface TxTracker {
   hash?: string;
   stage: TxLifecycle;
   message?: string;
+  updatedAt?: number;
 }

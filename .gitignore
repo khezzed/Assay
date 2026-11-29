@@ -9,5 +9,6 @@ __pycache__/
 deploy/state.local.json
 deploy/.keys.json
 .vercel/
+*.tsbuildinfo
 
 .vercel

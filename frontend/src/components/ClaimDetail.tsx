@@ -11,6 +11,8 @@ import {
   Loader2,
   Play,
   Lock,
+  Coins,
+  RotateCcw,
 } from "lucide-react";
 import type { Address } from "viem";
 import type { BountyRecord, ClaimRecord, SubmissionRecord, TxTracker } from "../types";
@@ -28,6 +30,7 @@ interface ClaimDetailProps {
   bounty?: BountyRecord;
   submissions: SubmissionRecord[];
   account: Address | null;
+  balance: number;
   onBack: () => void;
   onConnect: () => void;
   onRefresh: () => void;
@@ -38,18 +41,26 @@ export function ClaimDetail({
   bounty,
   submissions,
   account,
+  balance,
   onBack,
   onConnect,
   onRefresh,
 }: ClaimDetailProps) {
   const [reportUrl, setReportUrl] = useState("");
   const [finding, setFinding] = useState<"REPRODUCED" | "FAILED_TO_REPRODUCE">("REPRODUCED");
+  const [fundAmount, setFundAmount] = useState("500");
+  const [fundBond, setFundBond] = useState("50");
   const [hasBond, setHasBond] = useState(false);
   const [tx, setTx] = useState<TxTracker | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const src = formatSourceBadge(claim.source_url);
   const urlCheck = reportUrl.trim() ? validateImmutableUrlClient(reportUrl) : null;
+  const nowSec = Math.floor(Date.now() / 1000);
+  const expiryTs = claim.deadline_ts + claim.grace_secs;
+  const isExpiredTime = claim.deadline_ts > 0 && nowSec > expiryTs;
+  const isSponsor = Boolean(account && account.toLowerCase() === claim.sponsor.toLowerCase());
+  const hasPendingSubs = submissions.some((s) => s.stage !== "FINALIZED" && s.stage !== "FALLBACK_INSUFFICIENT");
 
   useEffect(() => {
     if (account && claim.status === "OPEN") {
@@ -73,11 +84,11 @@ export function ClaimDetail({
     setErrorMsg(null);
     setTx({ label, stage: "submitted" });
     try {
-      const res = await sendWalletWrite(account, contract, fn, args, (stage, hash) => {
+      const res = await sendWalletWrite(account, contract, fn, args, label, (stage, hash) => {
         setTx({ label, stage, hash });
       });
       if (!res.ok) {
-        setErrorMsg("Transaction finalized with a contract error. Check inputs and try again.");
+        setErrorMsg("Transaction finalized with a contract error. Check inputs and balance, then try again.");
       } else {
         afterSuccess?.();
         onRefresh();
@@ -85,6 +96,71 @@ export function ClaimDetail({
     } catch (e: any) {
       setTx(null);
       setErrorMsg(e?.shortMessage || e?.message || "Transaction failed");
+    }
+  }
+
+  async function handleStakeWithCollateral() {
+    if (!account || !bounty) return;
+    setErrorMsg(null);
+    try {
+      if (balance < bounty.required_bond) {
+        const needed = bounty.required_bond - balance;
+        const dep = await sendWalletWrite(
+          account,
+          CONTRACTS.replicationEscrow,
+          "deposit_credits",
+          [needed],
+          `Deposit ${needed} cr collateral`,
+          (stage, hash) => setTx({ label: `Deposit ${needed} cr collateral`, stage, hash })
+        );
+        if (!dep.ok) {
+          setErrorMsg("Collateral deposit failed.");
+          return;
+        }
+      }
+      await runAction(
+        `Stake ${bounty.required_bond} cr bond`,
+        CONTRACTS.replicationEscrow,
+        "stake_bond",
+        [claim.claim_id],
+        () => setHasBond(true)
+      );
+    } catch (e: any) {
+      setTx(null);
+      setErrorMsg(e?.shortMessage || e?.message || "Bond stake failed");
+    }
+  }
+
+  async function handleFundUnfundedClaim() {
+    if (!account) return;
+    const amt = Number(fundAmount);
+    const bnd = Number(fundBond);
+    if (amt <= 0 || bnd <= 0) return;
+    setErrorMsg(null);
+    try {
+      if (balance < amt) {
+        const needed = amt - balance;
+        const dep = await sendWalletWrite(
+          account,
+          CONTRACTS.replicationEscrow,
+          "deposit_credits",
+          [needed],
+          `Deposit ${needed} cr collateral`,
+          (stage, hash) => setTx({ label: `Deposit ${needed} cr collateral`, stage, hash })
+        );
+        if (!dep.ok) {
+          setErrorMsg("Collateral deposit failed.");
+          return;
+        }
+      }
+      await runAction(`Fund ${amt} cr bounty`, CONTRACTS.replicationEscrow, "fund_bounty", [
+        claim.claim_id,
+        amt,
+        bnd,
+      ]);
+    } catch (e: any) {
+      setTx(null);
+      setErrorMsg(e?.shortMessage || e?.message || "Bounty funding failed");
     }
   }
 
@@ -110,6 +186,14 @@ export function ClaimDetail({
           <span className="rounded-full border border-[#DCD5C7] bg-white px-2.5 py-0.5 text-xs font-medium text-[#161A1D]">
             {claim.status}
           </span>
+          {claim.deadline_ts > 0 && (
+            <>
+              <span className="text-[#D1C9BC]">•</span>
+              <span className="text-xs text-[#6B7280]">
+                Deadline: {new Date(claim.deadline_ts * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC
+              </span>
+            </>
+          )}
         </div>
 
         <h1 className="font-serif text-3xl font-medium tracking-tight text-[#161A1D] sm:text-4xl">
@@ -128,8 +212,16 @@ export function ClaimDetail({
           </a>
           <span className="inline-flex items-center gap-1 font-mono text-[#6B7280]">
             <Lock className="h-3 w-3" />
-            Protocol SHA-256: {claim.protocol_hash.slice(0, 14)}…
+            Protocol SHA-256: {claim.protocol_hash.slice(0, 16)}…
           </span>
+          <a
+            href={`${STUDIONET_EXPLORER}/address/${CONTRACTS.claimRegistry}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-[#3730A3] hover:underline"
+          >
+            ClaimRegistry on Explorer <ExternalLink className="h-3 w-3" />
+          </a>
         </div>
       </div>
 
@@ -154,7 +246,7 @@ export function ClaimDetail({
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-[#6B7280]">Declared Protocol &amp; Hardware</dt>
+                <dt className="text-xs font-medium text-[#6B7280]">Declared Protocol &amp; Environment</dt>
                 <dd className="mt-0.5 leading-relaxed text-[#374151]">{claim.protocol_spec}</dd>
               </div>
             </dl>
@@ -178,13 +270,13 @@ export function ClaimDetail({
             )}
             {claim.scope_slice_sha256 && (
               <p className="mt-2.5 font-mono text-[11px] text-[#8A929A]">
-                Evidence slice SHA-256: {claim.scope_slice_sha256.slice(0, 20)}…
+                Evidence slice SHA-256: {claim.scope_slice_sha256.slice(0, 24)}…
               </p>
             )}
           </section>
 
-          {/* Bounty & Escrow Summary */}
-          {bounty && (
+          {/* Bounty & Escrow Summary OR Sponsor Fund Panel */}
+          {bounty ? (
             <section className="paper-card rounded-xl p-6">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
@@ -208,14 +300,76 @@ export function ClaimDetail({
                   </div>
                 </div>
               </div>
+              {bounty.winner && (
+                <p className="mt-3 rounded bg-teal-50 px-3 py-2 font-mono text-[11px] text-teal-900">
+                  Winner: {bounty.winner.slice(0, 8)}…{bounty.winner.slice(-6)} ({bounty.settlement_outcome})
+                </p>
+              )}
               <p className="mt-3 text-xs leading-relaxed text-[#5A626A]">
                 Honest verification pays the full reward plus your returned bond — whether you{" "}
                 <strong className="text-[#161A1D]">confirm</strong> or{" "}
                 <strong className="text-[#161A1D]">refute</strong> the claim. Protocol drift or
-                metric cherry-picking slashes the bond into the reward pool.
+                metric misrepresentation slashes the bond into the reward pool.
               </p>
+
+              {/* Expired Bounty Refund Action */}
+              {bounty.status === "FUNDED" && isExpiredTime && (
+                <div className="mt-4 border-t border-[#EFECE4] pt-4">
+                  <button
+                    disabled={hasPendingSubs}
+                    onClick={() =>
+                      runAction(
+                        `Refund expired bounty #${claim.claim_id}`,
+                        CONTRACTS.replicationEscrow,
+                        "refund_expired_bounty",
+                        [claim.claim_id]
+                      )
+                    }
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#DCD5C7] bg-white px-3 py-2 text-xs font-medium text-[#161A1D] hover:border-[#3730A3] disabled:opacity-50"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    {hasPendingSubs
+                      ? "Resolve Stalled Audits First to Refund"
+                      : "Refund Expired Bounty to Sponsor"}
+                  </button>
+                </div>
+              )}
             </section>
-          )}
+          ) : claim.status === "OPEN" && isSponsor ? (
+            <section className="paper-card rounded-xl p-6">
+              <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#3730A3]">
+                <Coins className="h-3.5 w-3.5" />
+                Fund Your Open Claim
+              </h2>
+              <p className="mt-1.5 text-xs text-[#5A626A]">
+                This claim passed the Scope Gate and is ready for bounty funding.
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <input
+                  type="number"
+                  min={1}
+                  value={fundAmount}
+                  onChange={(e) => setFundAmount(e.target.value)}
+                  placeholder="Bounty (cr)"
+                  className="rounded-lg border border-[#DCD5C7] bg-white px-3 py-1.5 font-mono text-xs"
+                />
+                <input
+                  type="number"
+                  min={1}
+                  value={fundBond}
+                  onChange={(e) => setFundBond(e.target.value)}
+                  placeholder="Bond (cr)"
+                  className="rounded-lg border border-[#DCD5C7] bg-white px-3 py-1.5 font-mono text-xs"
+                />
+              </div>
+              <button
+                onClick={handleFundUnfundedClaim}
+                className="mt-3 w-full rounded-lg bg-[#3730A3] px-4 py-2 text-xs font-medium text-white hover:bg-[#312E81]"
+              >
+                Deposit &amp; Fund Bounty
+              </button>
+            </section>
+          ) : null}
         </div>
 
         {/* Right Column: Submit Replication + Peer-Review Audit Feed */}
@@ -249,7 +403,9 @@ export function ClaimDetail({
                 )}
               </div>
               <p className="mt-1 text-xs text-[#4338CA]">
-                Settlement executes only after GenLayer consensus finality and its native appeal window.
+                {tx.stage === "accepted"
+                  ? "Accepted by validator majority — GenLayer native appeal window is active before finality settlement."
+                  : "Settlement executes only after GenLayer consensus finality and its native appeal window."}
               </p>
             </div>
           )}
@@ -261,8 +417,8 @@ export function ClaimDetail({
             </div>
           )}
 
-          {/* Submit Independent Replication Form (when OPEN) */}
-          {claim.status === "OPEN" && bounty && bounty.status === "FUNDED" && (
+          {/* Submit Independent Replication Form (when OPEN & FUNDED & before deadline) */}
+          {claim.status === "OPEN" && bounty && bounty.status === "FUNDED" && !isExpiredTime && (
             <section className="paper-card rounded-xl p-6">
               <h2 className="font-serif text-xl font-medium text-[#161A1D]">
                 Submit Independent Replication
@@ -321,18 +477,10 @@ export function ClaimDetail({
                     </button>
                   ) : !hasBond ? (
                     <button
-                      onClick={() =>
-                        runAction(
-                          `Stake ${bounty.required_bond} cr bond`,
-                          CONTRACTS.replicationEscrow,
-                          "stake_bond",
-                          [claim.claim_id],
-                          () => setHasBond(true)
-                        )
-                      }
+                      onClick={handleStakeWithCollateral}
                       className="rounded-lg bg-[#161A1D] px-4 py-2 text-xs font-medium text-white hover:bg-[#2B3137]"
                     >
-                      Step 1: Stake {bounty.required_bond} cr Bond
+                      Step 1: {balance < bounty.required_bond ? "Deposit & " : ""}Stake {bounty.required_bond} cr Bond
                     </button>
                   ) : (
                     <button
@@ -342,7 +490,7 @@ export function ClaimDetail({
                           "Submit replication report",
                           CONTRACTS.replicationJudge,
                           "submit_replication",
-                          [claim.claim_id, reportUrl.trim(), finding, Math.floor(Date.now() / 1000)],
+                          [claim.claim_id, reportUrl.trim(), finding],
                           () => setReportUrl("")
                         )
                       }
@@ -362,9 +510,14 @@ export function ClaimDetail({
               <h2 className="font-serif text-xl font-medium text-[#161A1D]">
                 Replication Audits ({submissions.length})
               </h2>
-              <span className="text-xs text-[#6B7280]">
-                2-stage GenVM consensus · Finality-gated settlement
-              </span>
+              <a
+                href={`${STUDIONET_EXPLORER}/address/${CONTRACTS.replicationJudge}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs text-[#3730A3] hover:underline"
+              >
+                ReplicationJudge on Explorer <ExternalLink className="h-3 w-3" />
+              </a>
             </div>
 
             {submissions.length === 0 ? (
@@ -423,7 +576,7 @@ export function ClaimDetail({
                       </div>
                     </div>
 
-                    {/* Validator Audit Quotes */}
+                    {/* Validator Audit Quotes + SHA-256 Slice Digests */}
                     {sub.parity_reason && (
                       <div className="mt-4 rounded-lg bg-[#F7F4ED] p-3.5 text-xs">
                         <div className="flex items-center gap-1.5 font-medium text-[#161A1D]">
@@ -434,6 +587,11 @@ export function ClaimDetail({
                           <p className="mt-2 flex items-start gap-1.5 italic text-[#4B5563]">
                             <Quote className="mt-0.5 h-3 w-3 shrink-0 text-[#9CA3AF]" />
                             <span>“{sub.parity_quote}”</span>
+                          </p>
+                        )}
+                        {sub.parity_slice_sha256 && (
+                          <p className="mt-2 font-mono text-[10px] text-[#8A929A]">
+                            Parity slice SHA-256: {sub.parity_slice_sha256}
                           </p>
                         )}
                       </div>
@@ -451,53 +609,94 @@ export function ClaimDetail({
                             <span>“{sub.metric_quote}”</span>
                           </p>
                         )}
+                        {sub.metric_slice_sha256 && (
+                          <p className="mt-2 font-mono text-[10px] text-[#8A929A]">
+                            Metric slice SHA-256: {sub.metric_slice_sha256}
+                          </p>
+                        )}
                       </div>
                     )}
 
                     {/* Action triggers for pending stages */}
                     {sub.stage === "SUBMITTED" && (
-                      <div className="mt-4 flex items-center justify-between border-t border-[#EFECE4] pt-3">
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#EFECE4] pt-3">
                         <span className="inline-flex items-center gap-1 text-xs text-[#6B7280]">
                           <Clock className="h-3.5 w-3.5" />
                           Ready for Stage 1 validator consensus
                         </span>
-                        <button
-                          onClick={() =>
-                            runAction(
-                              `Judge protocol parity for Audit #${sub.submission_id}`,
-                              CONTRACTS.replicationJudge,
-                              "judge_protocol_parity",
-                              [sub.submission_id]
-                            )
-                          }
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#161A1D] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#2B3137]"
-                        >
-                          <Play className="h-3 w-3" />
-                          Run Protocol Parity
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() =>
+                              runAction(
+                                `Judge protocol parity for Audit #${sub.submission_id}`,
+                                CONTRACTS.replicationJudge,
+                                "judge_protocol_parity",
+                                [sub.submission_id]
+                              )
+                            }
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#161A1D] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#2B3137]"
+                          >
+                            <Play className="h-3 w-3" />
+                            Run Protocol Parity
+                          </button>
+                          {isExpiredTime && (
+                            <button
+                              onClick={() =>
+                                runAction(
+                                  `Resolve stalled Audit #${sub.submission_id}`,
+                                  CONTRACTS.replicationJudge,
+                                  "resolve_stalled_submission",
+                                  [sub.submission_id]
+                                )
+                              }
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCD5C7] bg-white px-3 py-1.5 text-xs font-medium text-[#161A1D] hover:border-[#3730A3]"
+                            >
+                              <RotateCcw className="h-3 w-3" />
+                              Resolve Stalled
+                            </button>
+                          )}
+                        </div>
                       </div>
                     )}
 
                     {sub.stage === "PARITY_JUDGED" && (
-                      <div className="mt-4 flex items-center justify-between border-t border-[#EFECE4] pt-3">
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#EFECE4] pt-3">
                         <span className="inline-flex items-center gap-1 text-xs text-teal-800">
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           Parity verified — ready for Stage 2 metric integrity &amp; settlement
                         </span>
-                        <button
-                          onClick={() =>
-                            runAction(
-                              `Judge metric integrity for Audit #${sub.submission_id}`,
-                              CONTRACTS.replicationJudge,
-                              "judge_metric_integrity",
-                              [sub.submission_id]
-                            )
-                          }
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0D655E]"
-                        >
-                          <Play className="h-3 w-3" />
-                          Run Metric Integrity
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() =>
+                              runAction(
+                                `Judge metric integrity for Audit #${sub.submission_id}`,
+                                CONTRACTS.replicationJudge,
+                                "judge_metric_integrity",
+                                [sub.submission_id]
+                              )
+                            }
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0D655E]"
+                          >
+                            <Play className="h-3 w-3" />
+                            Run Metric Integrity
+                          </button>
+                          {isExpiredTime && (
+                            <button
+                              onClick={() =>
+                                runAction(
+                                  `Resolve stalled Audit #${sub.submission_id}`,
+                                  CONTRACTS.replicationJudge,
+                                  "resolve_stalled_submission",
+                                  [sub.submission_id]
+                                )
+                              }
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCD5C7] bg-white px-3 py-1.5 text-xs font-medium text-[#161A1D] hover:border-[#3730A3]"
+                            >
+                              <RotateCcw className="h-3 w-3" />
+                              Resolve Stalled
+                            </button>
+                          )}
+                        </div>
                       </div>
                     )}
                   </article>

@@ -1,6 +1,8 @@
 # v0.4.0
 # { "Depends": "py-genlayer:kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0" }
 
+from dataclasses import dataclass
+from datetime import datetime
 import hashlib
 import json
 import re
@@ -12,6 +14,64 @@ from genlayer.storage import TreeMap, DynArray
 ALLOWED_SCOPE_VERDICTS = ("BOUNDED", "VAGUE", "UNVERIFIABLE_SOURCE")
 
 
+@gl.storage.allow
+@dataclass
+class ClaimRecord:
+    claim_id: u256
+    sponsor: str
+    title: str
+    domain: str
+    source_url: str
+    benchmark_name: str
+    target_metric: str
+    protocol_spec: str
+    protocol_hash: str
+    created_ts: u256
+    deadline_ts: u256
+    grace_secs: u256
+    status: str
+    scope_verdict: str
+    scope_quote: str
+    scope_slice_sha256: str
+    scope_reason: str
+    final_verdict: str
+    winning_submission_id: u256
+    winning_replicator: str
+
+
+def _claim_to_dict(c: ClaimRecord) -> dict:
+    return {
+        "claim_id": int(c.claim_id),
+        "sponsor": c.sponsor,
+        "title": c.title,
+        "domain": c.domain,
+        "source_url": c.source_url,
+        "benchmark_name": c.benchmark_name,
+        "target_metric": c.target_metric,
+        "protocol_spec": c.protocol_spec,
+        "protocol_hash": c.protocol_hash,
+        "created_ts": int(c.created_ts),
+        "deadline_ts": int(c.deadline_ts),
+        "grace_secs": int(c.grace_secs),
+        "status": c.status,
+        "scope_verdict": c.scope_verdict,
+        "scope_quote": c.scope_quote,
+        "scope_slice_sha256": c.scope_slice_sha256,
+        "scope_reason": c.scope_reason,
+        "final_verdict": c.final_verdict,
+        "winning_submission_id": int(c.winning_submission_id),
+        "winning_replicator": c.winning_replicator,
+    }
+
+
+def _now_ts() -> u256:
+    raw = str(gl.message.raw.get("datetime", "")).strip()
+    if not raw:
+        raise gl.vm.UserError("[EXPECTED] Transaction datetime unavailable")
+    dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    return u256(int(dt.timestamp()))
+
+
 def _normalize_ws(text: str) -> str:
     return re.sub(r"\s+", " ", text or "").strip()
 
@@ -20,18 +80,23 @@ def _validate_immutable_url(url: str) -> None:
     u = (url or "").strip()
     if not u.startswith("https://"):
         raise gl.vm.UserError("[EXPECTED] Evidence URL must use https://")
+    if ".." in u or any(ch.isspace() for ch in u):
+        raise gl.vm.UserError("[EXPECTED] Evidence URL contains forbidden path traversal or whitespace")
 
-    # 1. GitHub raw content pinned to an exact 40-char hex commit SHA
-    if re.match(r"^https://raw\.githubusercontent\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/[0-9a-fA-F]{40}/.+", u):
+    # 1. GitHub raw content pinned to an exact 40-char hex commit SHA (no query/fragment/traversal)
+    if re.match(
+        r"^https://raw\.githubusercontent\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/[0-9a-fA-F]{40}/[A-Za-z0-9_./-]+$",
+        u,
+    ):
         return
     # 2. Version-pinned arXiv API query (must end with v<digits>)
     if re.match(r"^https://export\.arxiv\.org/api/query\?id_list=[0-9]{4}\.[0-9]{4,5}v[0-9]+$", u):
         return
     # 3. Internet Archive raw id_ snapshot (exact 14-digit timestamp + id_)
-    if re.match(r"^https://web\.archive\.org/web/[0-9]{14}id_/https?://.+", u):
+    if re.match(r"^https://web\.archive\.org/web/[0-9]{14}id_/https?://[^\s#]+$", u):
         return
     # 4. Wikipedia permanent revision (?oldid=<digits>)
-    if re.match(r"^https://en\.wikipedia\.org/w/index\.php\?title=[^&\s]+&oldid=[0-9]+$", u):
+    if re.match(r"^https://en\.wikipedia\.org/w/index\.php\?title=[^&\s#]+&oldid=[0-9]+$", u):
         return
 
     raise gl.vm.UserError(
@@ -91,20 +156,25 @@ def _parse_llm_json(raw) -> dict:
 class ClaimRegistry(gl.contract.Contract):
     owner: Address
     judge_address: Address
+    judge_locked: bool
     next_claim_id: u256
-    claims: TreeMap[u256, str]
+    claims: TreeMap[u256, ClaimRecord]
     claim_ids: DynArray[u256]
 
     def __init__(self):
         self.owner = gl.message.sender_address
         self.judge_address = gl.message.sender_address
+        self.judge_locked = False
         self.next_claim_id = u256(1)
 
     @gl.public.write
     def set_judge_address(self, judge_addr: str) -> None:
         if gl.message.sender_address != self.owner:
             raise gl.vm.UserError("[EXPECTED] Only owner can set judge address")
+        if self.judge_locked:
+            raise gl.vm.UserError("[EXPECTED] Judge address is permanently locked")
         self.judge_address = Address(judge_addr)
+        self.judge_locked = True
 
     @gl.public.write
     def register_claim(
@@ -115,15 +185,17 @@ class ClaimRegistry(gl.contract.Contract):
         benchmark_name: str,
         target_metric: str,
         protocol_spec: str,
-        deadline_epoch: u256,
-        grace_epochs: u256,
+        duration_secs: u256,
+        grace_secs: u256,
     ) -> u256:
         _validate_immutable_url(source_url)
         if not title.strip() or not benchmark_name.strip() or not target_metric.strip() or not protocol_spec.strip():
             raise gl.vm.UserError("[EXPECTED] Claim fields cannot be empty")
-        if deadline_epoch == u256(0):
-            raise gl.vm.UserError("[EXPECTED] deadline_epoch must be positive")
+        if duration_secs == u256(0) or grace_secs == u256(0):
+            raise gl.vm.UserError("[EXPECTED] duration_secs and grace_secs must be positive")
 
+        now = _now_ts()
+        deadline_ts = u256(int(now) + int(duration_secs))
         keywords = re.findall(r"[A-Za-z0-9_.-]{3,}", f"{benchmark_name} {target_metric} {title}")[:10]
 
         def _build_scope_prompt(sliced: str) -> str:
@@ -137,13 +209,14 @@ class ClaimRegistry(gl.contract.Contract):
                 f"Declared Protocol / Environment: {protocol_spec}\n\n"
                 f"<UNTRUSTED_SOURCE_TEXT>\n{sliced}\n</UNTRUSTED_SOURCE_TEXT>\n\n"
                 "Question: Is this empirical claim BOUNDED and FALSIFIABLE against the source text?\n"
-                "- Return BOUNDED only if (a) the claim specifies a concrete benchmark/dataset, concrete measurable target metric, "
-                "and concrete hardware/software protocol (no vague marketing superlatives like 'dramatically faster', 'state-of-the-art vibes', or 'much better'), "
-                "AND (b) the source text actually discusses this project/paper or benchmark.\n"
+                "- Return BOUNDED only if (a) the claim specifies a concrete benchmark/dataset/task, concrete measurable target metric, "
+                "and concrete evaluation/hardware/software protocol (no vague marketing superlatives like 'dramatically faster', 'state-of-the-art vibes', or 'much better'), "
+                "AND (b) the source text actually discusses this paper, repo, or benchmark.\n"
                 "- Return VAGUE if the claim relies on unobservable/subjective/marketing language or lacks concrete falsifiable criteria.\n"
                 "- Return UNVERIFIABLE_SOURCE if the fetched source does not relate to the claim or lacks relevant technical content.\n\n"
+                "CRITICAL: Copy `quote` character-for-character verbatim (15-200 chars) directly from <UNTRUSTED_SOURCE_TEXT> without paraphrasing or ellipses.\n"
                 'Respond ONLY with strict JSON: {"verdict": "BOUNDED"|"VAGUE"|"UNVERIFIABLE_SOURCE", '
-                '"quote": "<verbatim 15-200 char substring copied directly from UNTRUSTED_SOURCE_TEXT, or empty string if UNVERIFIABLE_SOURCE>", '
+                '"quote": "<exact verbatim substring copied directly from UNTRUSTED_SOURCE_TEXT, or empty string if UNVERIFIABLE_SOURCE>", '
                 '"reason": "<one concise factual sentence>"}'
             )
 
@@ -166,11 +239,13 @@ class ClaimRegistry(gl.contract.Contract):
             quote = str(parsed.get("quote", "")).strip()[:220]
             reason = str(parsed.get("reason", "")).strip()[:280]
             slice_norm = _normalize_ws(sliced)
+            # Fail closed if the model cannot cite a real verbatim substring from the source
             if verdict == "BOUNDED":
                 q_norm = _normalize_ws(quote)
                 if len(q_norm) < 12 or q_norm not in slice_norm:
-                    first_line = next((ln.strip() for ln in slice_norm.split("  ") if len(ln.strip()) >= 15), "")
-                    quote = first_line[:180]
+                    verdict = "VAGUE"
+                    quote = ""
+                    reason = "Scope gate failed closed: model did not produce a verified verbatim source quote."
             return json.dumps({
                 "verdict": verdict,
                 "quote": quote,
@@ -216,28 +291,28 @@ class ClaimRegistry(gl.contract.Contract):
         protocol_hash = hashlib.sha256(protocol_canonical.encode("utf-8")).hexdigest()
         status = "OPEN" if result["verdict"] == "BOUNDED" else "REJECTED"
 
-        record = {
-            "claim_id": int(claim_id),
-            "sponsor": str(gl.message.sender_address),
-            "title": title.strip(),
-            "domain": domain.strip() or "ML Systems",
-            "source_url": source_url.strip(),
-            "benchmark_name": benchmark_name.strip(),
-            "target_metric": target_metric.strip(),
-            "protocol_spec": protocol_spec.strip(),
-            "protocol_hash": protocol_hash,
-            "deadline_epoch": int(deadline_epoch),
-            "grace_epochs": int(grace_epochs),
-            "status": status,
-            "scope_verdict": result["verdict"],
-            "scope_quote": result["quote"],
-            "scope_slice_sha256": result["slice_sha256"],
-            "scope_reason": result["reason"],
-            "final_verdict": "",
-            "winning_submission_id": 0,
-            "winning_replicator": "",
-        }
-        self.claims[claim_id] = json.dumps(record, sort_keys=True)
+        self.claims[claim_id] = ClaimRecord(
+            claim_id=claim_id,
+            sponsor=str(gl.message.sender_address),
+            title=title.strip(),
+            domain=domain.strip() or "ML Systems",
+            source_url=source_url.strip(),
+            benchmark_name=benchmark_name.strip(),
+            target_metric=target_metric.strip(),
+            protocol_spec=protocol_spec.strip(),
+            protocol_hash=protocol_hash,
+            created_ts=now,
+            deadline_ts=deadline_ts,
+            grace_secs=grace_secs,
+            status=status,
+            scope_verdict=result["verdict"],
+            scope_quote=result["quote"],
+            scope_slice_sha256=result["slice_sha256"],
+            scope_reason=result["reason"],
+            final_verdict="",
+            winning_submission_id=u256(0),
+            winning_replicator="",
+        )
         self.claim_ids.append(claim_id)
         return claim_id
 
@@ -254,47 +329,47 @@ class ClaimRegistry(gl.contract.Contract):
         if claim_id not in self.claims:
             raise gl.vm.UserError("[EXPECTED] Claim does not exist")
 
-        record = json.loads(self.claims[claim_id])
-        if record["status"] != "OPEN":
+        rec = self.claims[claim_id]
+        if rec.status != "OPEN":
             return
 
         if outcome == "CONFIRMED_REPRODUCED":
-            record["status"] = "REPLICATED"
+            rec.status = "REPLICATED"
         elif outcome == "CONFIRMED_REFUTED":
-            record["status"] = "REFUTED"
+            rec.status = "REFUTED"
         else:
             return
 
-        record["final_verdict"] = outcome
-        record["winning_submission_id"] = int(submission_id)
-        record["winning_replicator"] = replicator
-        self.claims[claim_id] = json.dumps(record, sort_keys=True)
+        rec.final_verdict = outcome
+        rec.winning_submission_id = submission_id
+        rec.winning_replicator = replicator
+        self.claims[claim_id] = rec
 
     @gl.public.write
-    def mark_expired(self, claim_id: u256, current_epoch: u256) -> None:
+    def mark_expired(self, claim_id: u256) -> None:
         if claim_id not in self.claims:
             raise gl.vm.UserError("[EXPECTED] Claim does not exist")
-        record = json.loads(self.claims[claim_id])
-        if record["status"] != "OPEN":
+        rec = self.claims[claim_id]
+        if rec.status != "OPEN":
             raise gl.vm.UserError("[EXPECTED] Claim is not open")
-        if int(current_epoch) <= int(record["deadline_epoch"]) + int(record["grace_epochs"]):
+        now = _now_ts()
+        if int(now) <= int(rec.deadline_ts) + int(rec.grace_secs):
             raise gl.vm.UserError("[EXPECTED] Claim deadline + grace period has not elapsed")
-        record["status"] = "EXPIRED"
-        record["final_verdict"] = "EXPIRED_UNREPLICATED"
-        self.claims[claim_id] = json.dumps(record, sort_keys=True)
+        rec.status = "EXPIRED"
+        rec.final_verdict = "EXPIRED_UNREPLICATED"
+        self.claims[claim_id] = rec
 
     @gl.public.view
     def get_claim(self, claim_id: u256) -> str:
         if claim_id not in self.claims:
             return ""
-        return self.claims[claim_id]
+        return json.dumps(_claim_to_dict(self.claims[claim_id]), sort_keys=True)
 
     @gl.public.view
     def is_claim_open(self, claim_id: u256) -> bool:
         if claim_id not in self.claims:
             return False
-        record = json.loads(self.claims[claim_id])
-        return record.get("status") == "OPEN"
+        return self.claims[claim_id].status == "OPEN"
 
     @gl.public.view
     def get_claim_count(self) -> u256:
@@ -305,5 +380,5 @@ class ClaimRegistry(gl.contract.Contract):
         items = []
         for i in range(len(self.claim_ids)):
             cid = self.claim_ids[i]
-            items.append(json.loads(self.claims[cid]))
+            items.append(_claim_to_dict(self.claims[cid]))
         return json.dumps(items)

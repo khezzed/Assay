@@ -142,12 +142,55 @@ export async function deployWithFees(
   return { hash, address, receipt };
 }
 
+export function ensureMessageRecipients(estimate: any, requiredRecipients: Address[] = []) {
+  const fees = pickFees(estimate);
+  if (!requiredRecipients.length) return fees;
+
+  const allocs: any[] = Array.isArray(fees.messageAllocations)
+    ? fees.messageAllocations.map((a: any) => ({ ...a }))
+    : [];
+  const template = allocs[0];
+  const defaultBudget = template?.budget !== undefined ? BigInt(template.budget) : 120000000000010352n;
+  const defaultFeeParams = template?.feeParams ?? "0x";
+  const defaultMsgType = template?.messageType ?? 0;
+
+  let addedBudget = 0n;
+  for (const target of requiredRecipients) {
+    const exists = allocs.some((a) => String(a.recipient || "").toLowerCase() === target.toLowerCase());
+    if (!exists) {
+      allocs.push({
+        messageType: defaultMsgType,
+        onAcceptance: false,
+        recipient: target,
+        budget: defaultBudget,
+        feeParams: defaultFeeParams,
+      });
+      addedBudget += defaultBudget;
+    }
+  }
+
+  if (addedBudget > 0n) {
+    fees.messageAllocations = allocs;
+    if (fees.distribution) {
+      fees.distribution = {
+        ...fees.distribution,
+        totalMessageFees: BigInt(fees.distribution.totalMessageFees ?? 0) + addedBudget,
+      };
+    }
+    if (fees.feeValue !== undefined) {
+      fees.feeValue = BigInt(fees.feeValue) + addedBudget;
+    }
+  }
+  return fees;
+}
+
 export async function writeWithFees(
   client: ReturnType<typeof createClient>,
   address: Address,
   functionName: string,
   args: any[] = [],
-  waitUntil: "decided" | "finalized" = "finalized"
+  waitUntil: "decided" | "finalized" = "finalized",
+  requiredMessageRecipients: Address[] = []
 ) {
   let feeEst: any;
   try {
@@ -161,12 +204,13 @@ export async function writeWithFees(
   } catch {
     feeEst = await withRetry(`estimateFallback:${functionName}`, () => client.estimateTransactionFees());
   }
+  const fees = ensureMessageRecipients(feeEst, requiredMessageRecipients);
   const hash = await withRetry(`write:${functionName}`, () =>
     client.writeContract({
       address,
       functionName,
       args,
-      fees: pickFees(feeEst),
+      fees,
     })
   );
   console.log(`[write] ${functionName}(${args.map((a) => String(a).slice(0, 32)).join(", ")}) tx=${hash}`);

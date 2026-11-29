@@ -1,21 +1,31 @@
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, ExternalLink, Loader2, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ExternalLink, Loader2, ShieldCheck, Coins } from "lucide-react";
 import type { Address } from "viem";
 import type { TxTracker } from "../types";
 import {
   CONTRACTS,
   STUDIONET_EXPLORER,
+  fetchClaimById,
+  fetchClaimCount,
   sendWalletWrite,
   validateImmutableUrlClient,
 } from "../lib/assayClient";
 
 interface SubmitClaimProps {
   account: Address | null;
+  balance: number;
   onConnect: () => void;
   onSuccess: () => void;
+  onBalanceChange: () => void;
 }
 
-export function SubmitClaim({ account, onConnect, onSuccess }: SubmitClaimProps) {
+export function SubmitClaim({
+  account,
+  balance,
+  onConnect,
+  onSuccess,
+  onBalanceChange,
+}: SubmitClaimProps) {
   const [title, setTitle] = useState("");
   const [domain, setDomain] = useState("LLM Inference");
   const [sourceUrl, setSourceUrl] = useState("");
@@ -24,18 +34,24 @@ export function SubmitClaim({ account, onConnect, onSuccess }: SubmitClaimProps)
   const [protocolSpec, setProtocolSpec] = useState("");
   const [bountyAmount, setBountyAmount] = useState("500");
   const [requiredBond, setRequiredBond] = useState("50");
+  const [durationDays, setDurationDays] = useState("30");
   const [tx, setTx] = useState<TxTracker | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [registeredClaimId, setRegisteredClaimId] = useState<number | null>(null);
 
   const urlCheck = sourceUrl.trim() ? validateImmutableUrlClient(sourceUrl) : null;
+  const bountyNum = Number(bountyAmount);
+  const bondNum = Number(requiredBond);
   const canSubmit =
     title.trim() &&
     benchmarkName.trim() &&
     targetMetric.trim() &&
     protocolSpec.trim() &&
     urlCheck?.valid &&
-    Number(bountyAmount) > 0 &&
-    Number(requiredBond) > 0;
+    bountyNum > 0 &&
+    bondNum > 0;
+
+  const isBusy = tx !== null && tx.stage !== "finalized-success" && tx.stage !== "finalized-error";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -44,11 +60,15 @@ export function SubmitClaim({ account, onConnect, onSuccess }: SubmitClaimProps)
       return;
     }
     setErrorMsg(null);
-    setTx({ label: "Register & verify claim scope", stage: "submitted" });
+    setRegisteredClaimId(null);
 
     try {
-      const deadline = Math.floor(Date.now() / 1000) + 86400 * 30;
-      const res = await sendWalletWrite(
+      const durationSecs = Math.max(300, Math.floor(Number(durationDays || 30) * 86400));
+      const graceSecs = 86400;
+
+      // Step 1: Register claim & pass validator Scope Gate
+      setTx({ label: "Step 1/2: Register & validate claim scope", stage: "submitted" });
+      const regRes = await sendWalletWrite(
         account,
         CONTRACTS.claimRegistry,
         "register_claim",
@@ -59,21 +79,70 @@ export function SubmitClaim({ account, onConnect, onSuccess }: SubmitClaimProps)
           benchmarkName.trim(),
           targetMetric.trim(),
           protocolSpec.trim(),
-          deadline,
-          86400,
+          durationSecs,
+          graceSecs,
         ],
-        (stage, hash) => setTx({ label: "Register & verify claim scope", stage, hash })
+        "Step 1/2: Register & validate claim scope",
+        (stage, hash) => setTx({ label: "Step 1/2: Register & validate claim scope", stage, hash })
       );
 
-      if (!res.ok) {
+      if (!regRes.ok) {
         setErrorMsg("Claim registration reverted on-chain. Ensure the URL is immutable and reachable.");
         return;
       }
 
+      const latestId = await fetchClaimCount();
+      const created = await fetchClaimById(latestId);
+      if (!created || created.status !== "OPEN") {
+        setErrorMsg(
+          `Scope Gate rejected this claim as ${created?.scope_verdict || "VAGUE"}: ${
+            created?.scope_reason || "Claim lacked concrete falsifiable criteria."
+          }`
+        );
+        return;
+      }
+      setRegisteredClaimId(latestId);
+
+      // Step 2a: Ensure sponsor has enough deposited collateral in ReplicationEscrow
+      if (balance < bountyNum) {
+        const needed = bountyNum - balance;
+        setTx({ label: `Depositing ${needed} cr collateral`, stage: "submitted" });
+        const depRes = await sendWalletWrite(
+          account,
+          CONTRACTS.replicationEscrow,
+          "deposit_credits",
+          [needed],
+          `Deposit ${needed} cr collateral`,
+          (stage, hash) => setTx({ label: `Deposit ${needed} cr collateral`, stage, hash })
+        );
+        if (!depRes.ok) {
+          setErrorMsg("Collateral deposit failed. You can fund this claim from its detail page.");
+          return;
+        }
+        onBalanceChange();
+      }
+
+      // Step 2b: Fund bounty in ReplicationEscrow so the claim is immediately active
+      setTx({ label: `Step 2/2: Fund ${bountyNum} cr bounty`, stage: "submitted" });
+      const fundRes = await sendWalletWrite(
+        account,
+        CONTRACTS.replicationEscrow,
+        "fund_bounty",
+        [latestId, bountyNum, bondNum],
+        `Step 2/2: Fund ${bountyNum} cr bounty`,
+        (stage, hash) => setTx({ label: `Step 2/2: Fund ${bountyNum} cr bounty`, stage, hash })
+      );
+
+      if (!fundRes.ok) {
+        setErrorMsg(`Claim #${latestId} opened, but bounty funding reverted. You can retry funding on its claim page.`);
+        return;
+      }
+
+      onBalanceChange();
       onSuccess();
     } catch (err: any) {
       setTx(null);
-      setErrorMsg(err?.shortMessage || err?.message || "Failed to register claim");
+      setErrorMsg(err?.shortMessage || err?.message || "Failed to post bounty");
     }
   }
 
@@ -87,14 +156,15 @@ export function SubmitClaim({ account, onConnect, onSuccess }: SubmitClaimProps)
           Post a Reproducibility Bounty
         </h1>
         <p className="mt-2 text-sm text-[#5A626A]">
-          Every claim passes an automated GenLayer validator scope gate before opening. Vague
-          marketing claims are rejected up front; bounded claims freeze their protocol SHA-256 on-chain.
+          Two-step flow: (1) GenLayer validators verify your claim is bounded and falsifiable against
+          the pinned source, freezing its protocol SHA-256 on-chain; (2) your collateral funds the
+          deterministic bounty vault.
         </p>
       </div>
 
       {tx && (
         <div className="mb-6 rounded-xl border border-[#C7D2FE] bg-[#EEF2FF] p-4 text-sm">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 font-medium text-[#312E81]">
               {tx.stage === "finalized-success" ? (
                 <CheckCircle2 className="h-4 w-4 text-teal-700" />
@@ -102,7 +172,7 @@ export function SubmitClaim({ account, onConnect, onSuccess }: SubmitClaimProps)
                 <Loader2 className="h-4 w-4 animate-spin" />
               )}
               <span>
-                {tx.label} ({tx.stage})
+                {tx.label} — <span className="font-mono text-xs">{tx.stage}</span>
               </span>
             </div>
             {tx.hash && (
@@ -116,6 +186,18 @@ export function SubmitClaim({ account, onConnect, onSuccess }: SubmitClaimProps)
               </a>
             )}
           </div>
+          {tx.stage === "accepted" && (
+            <p className="mt-1 text-xs text-[#4338CA]">
+              Transaction accepted by validator majority — waiting for GenLayer native appeal window to finalize.
+            </p>
+          )}
+        </div>
+      )}
+
+      {registeredClaimId && !errorMsg && (
+        <div className="mb-6 flex items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 p-4 text-xs text-teal-900">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span>Claim #{registeredClaimId} passed the Scope Gate and is now being funded in ReplicationEscrow.</span>
         </div>
       )}
 
@@ -133,7 +215,7 @@ export function SubmitClaim({ account, onConnect, onSuccess }: SubmitClaimProps)
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g., FlashAttention-2 Exact IO-Aware Speedup on A100"
+              placeholder="e.g., llm.c GPT-2 124M FineWeb-10B Training Run"
               className="mt-1.5 w-full rounded-lg border border-[#DCD5C7] bg-white px-3 py-2 text-sm focus:border-[#3730A3] focus:outline-none"
             />
           </div>
@@ -147,6 +229,7 @@ export function SubmitClaim({ account, onConnect, onSuccess }: SubmitClaimProps)
               <option>LLM Inference</option>
               <option>LLM Training</option>
               <option>Systems / Kernels</option>
+              <option>Recommender Systems</option>
               <option>Computer Vision</option>
               <option>Evaluation Frameworks</option>
             </select>
@@ -187,7 +270,7 @@ export function SubmitClaim({ account, onConnect, onSuccess }: SubmitClaimProps)
             <input
               value={benchmarkName}
               onChange={(e) => setBenchmarkName(e.target.value)}
-              placeholder="e.g., ShareGPT LLM Serving (LLaMA-13B)"
+              placeholder="e.g., GPT-2 124M Pretraining on FineWeb 10B"
               className="mt-1.5 w-full rounded-lg border border-[#DCD5C7] bg-white px-3 py-2 text-sm focus:border-[#3730A3] focus:outline-none"
             />
           </div>
@@ -196,7 +279,7 @@ export function SubmitClaim({ account, onConnect, onSuccess }: SubmitClaimProps)
             <input
               value={targetMetric}
               onChange={(e) => setTargetMetric(e.target.value)}
-              placeholder="e.g., >= 2.0x throughput over HF baseline"
+              placeholder="e.g., <= 95 min wall-clock on 8xA100 80GB SXM"
               className="mt-1.5 w-full rounded-lg border border-[#DCD5C7] bg-white px-3 py-2 text-sm focus:border-[#3730A3] focus:outline-none"
             />
           </div>
@@ -210,15 +293,15 @@ export function SubmitClaim({ account, onConnect, onSuccess }: SubmitClaimProps)
             rows={3}
             value={protocolSpec}
             onChange={(e) => setProtocolSpec(e.target.value)}
-            placeholder="Specify GPU model, precision (fp16/bf16), dataset split, batching regime, and seed count..."
+            placeholder="Specify GPU model, precision (fp16/bf16), dataset split, batching regime, and baseline comparisons..."
             className="mt-1.5 w-full rounded-lg border border-[#DCD5C7] bg-white px-3 py-2 text-sm focus:border-[#3730A3] focus:outline-none"
           />
         </div>
 
-        <div className="grid gap-4 border-t border-[#EFECE4] pt-5 sm:grid-cols-2">
+        <div className="grid gap-4 border-t border-[#EFECE4] pt-5 sm:grid-cols-3">
           <div>
             <label className="block text-xs font-medium text-[#374151]">
-              Planned Bounty Reward (credits)
+              Bounty Reward (credits)
             </label>
             <input
               type="number"
@@ -230,7 +313,7 @@ export function SubmitClaim({ account, onConnect, onSuccess }: SubmitClaimProps)
           </div>
           <div>
             <label className="block text-xs font-medium text-[#374151]">
-              Replicator Anti-Spam Bond (credits)
+              Anti-Spam Bond (credits)
             </label>
             <input
               type="number"
@@ -240,7 +323,33 @@ export function SubmitClaim({ account, onConnect, onSuccess }: SubmitClaimProps)
               className="mt-1.5 w-full rounded-lg border border-[#DCD5C7] bg-white px-3 py-2 font-mono text-sm focus:border-[#3730A3] focus:outline-none"
             />
           </div>
+          <div>
+            <label className="block text-xs font-medium text-[#374151]">
+              Open Window (days)
+            </label>
+            <input
+              type="number"
+              min={1}
+              value={durationDays}
+              onChange={(e) => setDurationDays(e.target.value)}
+              className="mt-1.5 w-full rounded-lg border border-[#DCD5C7] bg-white px-3 py-2 font-mono text-sm focus:border-[#3730A3] focus:outline-none"
+            />
+          </div>
         </div>
+
+        {account && (
+          <div className="flex items-center justify-between rounded-lg bg-[#F7F4ED] px-3.5 py-2.5 text-xs text-[#5A626A]">
+            <span className="inline-flex items-center gap-1.5">
+              <Coins className="h-3.5 w-3.5 text-[#3730A3]" />
+              Escrow collateral balance: <strong className="font-mono text-[#161A1D]">{balance} cr</strong>
+            </span>
+            {balance < bountyNum && (
+              <span className="text-[#3730A3]">
+                Will auto-deposit {bountyNum - balance} cr before funding
+              </span>
+            )}
+          </div>
+        )}
 
         <div className="flex items-center justify-end gap-3 pt-2">
           {!account ? (
@@ -249,15 +358,15 @@ export function SubmitClaim({ account, onConnect, onSuccess }: SubmitClaimProps)
               onClick={onConnect}
               className="rounded-lg bg-[#161A1D] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#2B3137]"
             >
-              Connect Wallet to Register
+              Connect Wallet to Register &amp; Fund
             </button>
           ) : (
             <button
               type="submit"
-              disabled={!canSubmit || (tx !== null && tx.stage !== "finalized-success" && tx.stage !== "finalized-error")}
+              disabled={!canSubmit || isBusy}
               className="rounded-lg bg-[#3730A3] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#312E81] disabled:opacity-50"
             >
-              Register &amp; Validate Scope on StudioNet
+              Register &amp; Fund Bounty on StudioNet
             </button>
           )}
         </div>
