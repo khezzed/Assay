@@ -1,0 +1,356 @@
+{
+  "project": "Assay",
+  "version": "2.0.0",
+  "milestone": "Milestone 2 (v2.0)",
+  "network": "studionet",
+  "chainId": 61999,
+  "rpcUrl": "https://studio.genlayer.com/api",
+  "explorerUrl": "https://explorer-studio.genlayer.com",
+  "runnerPin": "py-genlayer:kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0",
+  "generatedAt": "2026-12-08T01:17:47.944Z",
+  "contracts": {
+    "AssayVaultV2": {
+      "address": "0xff917f8641FC36CA06A1b706A19456951A8FD934",
+      "explorerUrl": "https://explorer-studio.genlayer.com/address/0xff917f8641FC36CA06A1b706A19456951A8FD934",
+      "sourceFile": "contracts/assay_vault_v2.py",
+      "sourceSha256": "e6c3373cb3c4db5570beb3b9b09a589cf8445dd51d5f911a0c9c576d8885d1a9"
+    },
+    "AssayOracleV2": {
+      "address": "0xe7450223073FBaC019a7E735A09CC6D6d063e0E3",
+      "explorerUrl": "https://explorer-studio.genlayer.com/address/0xe7450223073FBaC019a7E735A09CC6D6d063e0E3",
+      "sourceFile": "contracts/assay_oracle_v2.py",
+      "sourceSha256": "4c1858ed0ff4cd65634ab93a9737d581fe71a711e14dc836309ff55a7b7459a8"
+    }
+  },
+  "accounts": {
+    "deployer": "0x29086F467F5bE99BB1f0b019AC9B5620a2550977",
+    "sponsor": "0xB9E21Ac2bE5655F2e7971e9BE47816d6FBC2B744",
+    "replicatorA": "0xB475372456C1AEdd7A0005213ad0340867ee2bea",
+    "replicatorB": "0x0734cCC43bB0c3D634c929c757b941955EDDe826"
+  },
+  "waves": {
+    "locked": true,
+    "wave2": {
+      "vagueId": 1,
+      "winId": 2,
+      "openId": 3
+    },
+    "wave3": true,
+    "wave4": {
+      "advSubId": 1
+    },
+    "wave5": true,
+    "wave6": {
+      "winSubId": 2,
+      "payoutTxHash": "0x1d29ec0621704ac79f2c71f3046457af6a0d80acb218a8632f73053791c30d71",
+      "sponsorBalanceDeltaWei": "-126305750000823"
+    }
+  },
+  "conservationSnapshot": {
+    "invariant_holds": true,
+    "last_safe_reject_reason": "PAYOUT_CONFIRMED_REPRODUCED",
+    "net_liabilities": "800000000000000",
+    "oracle_address": "0xe7450223073fbac019a7e735a09cc6d6d063e0e3",
+    "oracle_locked": true,
+    "total_inbound": "3700000000000000",
+    "total_outbound": "2900000000000000",
+    "liveEthGetBalanceWei": "800000000000000",
+    "exactBalanceMatch": true
+  },
+  "transactions": [
+    {
+      "label": "deploy_assay_vault_v2",
+      "contract": "AssayVaultV2",
+      "method": "deploy",
+      "txHash": "0x68c628ea4303c5cd85fb9b8424dbbbb5fe802b623ff129d686dd0424c6be7439",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x68c628ea4303c5cd85fb9b8424dbbbb5fe802b623ff129d686dd0424c6be7439",
+      "executionSuccess": true,
+      "childTxHashes": [],
+      "recordedAt": "2026-12-08T01:07:48.474Z"
+    },
+    {
+      "label": "deploy_assay_oracle_v2",
+      "contract": "AssayOracleV2",
+      "method": "deploy",
+      "txHash": "0xc6f34c3f18587971fe9228c342c93ac6e5221f12c126da45437d235712153942",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xc6f34c3f18587971fe9228c342c93ac6e5221f12c126da45437d235712153942",
+      "executionSuccess": true,
+      "childTxHashes": [],
+      "recordedAt": "2026-12-08T01:08:27.797Z"
+    },
+    {
+      "label": "lock_oracle_permanent",
+      "contract": "AssayVaultV2",
+      "method": "lock_oracle",
+      "txHash": "0x3b57809e30f51d63a5a52661b4d264e4a4166b3167c2b1c4a106baf8591ec80f",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x3b57809e30f51d63a5a52661b4d264e4a4166b3167c2b1c4a106baf8591ec80f",
+      "executionSuccess": true,
+      "childTxHashes": [],
+      "recordedAt": "2026-12-08T01:09:08.091Z"
+    },
+    {
+      "label": "safe_payable_mutable_url_guard",
+      "contract": "AssayVaultV2",
+      "method": "create_claim",
+      "txHash": "0x09915a3ba7f628a3a9d0fb90eb98fa894ed577db2986d81864c1c3bb562bd232",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x09915a3ba7f628a3a9d0fb90eb98fa894ed577db2986d81864c1c3bb562bd232",
+      "executionSuccess": true,
+      "childTxHashes": [],
+      "recordedAt": "2026-12-08T01:09:49.116Z"
+    },
+    {
+      "label": "create_vague_claim",
+      "contract": "AssayVaultV2",
+      "method": "create_claim",
+      "txHash": "0xe826cf92c1560b28c13e7cbb51061ec415279e762dc153c97ba0b05d1bc1e5cf",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xe826cf92c1560b28c13e7cbb51061ec415279e762dc153c97ba0b05d1bc1e5cf",
+      "executionSuccess": true,
+      "childTxHashes": [],
+      "recordedAt": "2026-12-08T01:09:49.117Z"
+    },
+    {
+      "label": "create_nanogpt_win_claim",
+      "contract": "AssayVaultV2",
+      "method": "create_claim",
+      "txHash": "0x8b6e9544fe3dc291cbd4d10162e1e68d5911c6ecd926b07143fa6dbc70aceb19",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x8b6e9544fe3dc291cbd4d10162e1e68d5911c6ecd926b07143fa6dbc70aceb19",
+      "executionSuccess": true,
+      "childTxHashes": [],
+      "recordedAt": "2026-12-08T01:09:49.118Z"
+    },
+    {
+      "label": "create_vllm_open_claim",
+      "contract": "AssayVaultV2",
+      "method": "create_claim",
+      "txHash": "0x6751ee2826b4ee8781a96f941a1cfd4892d970009e539b2c7a0199c739dc1e66",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x6751ee2826b4ee8781a96f941a1cfd4892d970009e539b2c7a0199c739dc1e66",
+      "executionSuccess": true,
+      "childTxHashes": [],
+      "recordedAt": "2026-12-08T01:09:49.118Z"
+    },
+    {
+      "label": "withdraw_mutable_url_safe_refund_ethsend",
+      "contract": "AssayVaultV2",
+      "method": "withdraw_refund",
+      "txHash": "0x600ea378bca9f3c9a39a56b4fbe4736842b16c37f24cdbd6675229b26fbca1cc",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x600ea378bca9f3c9a39a56b4fbe4736842b16c37f24cdbd6675229b26fbca1cc",
+      "executionSuccess": true,
+      "childTxHashes": [],
+      "recordedAt": "2026-12-08T01:11:57.381Z"
+    },
+    {
+      "label": "scope_gate_vague_rejected",
+      "contract": "AssayOracleV2",
+      "method": "verify_claim_scope",
+      "txHash": "0x7840ed5199ca5166af8bb37f29725c723506c5c086f52ecb34eca3c0d9e02562",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x7840ed5199ca5166af8bb37f29725c723506c5c086f52ecb34eca3c0d9e02562",
+      "executionSuccess": true,
+      "childTxHashes": [
+        "0xc5d24e76aaac2ed076f22b357de5e2ed01b1bc635d7234c9a2563432ac13a3f2"
+      ],
+      "recordedAt": "2026-12-08T01:11:57.382Z"
+    },
+    {
+      "label": "scope_gate_nanogpt_bounded",
+      "contract": "AssayOracleV2",
+      "method": "verify_claim_scope",
+      "txHash": "0x6de046604239703747e4579ee2eee567a64d66a313c24c4cc7573a425d515a2f",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x6de046604239703747e4579ee2eee567a64d66a313c24c4cc7573a425d515a2f",
+      "executionSuccess": true,
+      "childTxHashes": [
+        "0x8f73cd553fa2e8f839e92082203aad4b04e665a2e3dfd59d6e0f075f7ca038ab"
+      ],
+      "recordedAt": "2026-12-08T01:11:57.383Z"
+    },
+    {
+      "label": "scope_gate_vllm_bounded",
+      "contract": "AssayOracleV2",
+      "method": "verify_claim_scope",
+      "txHash": "0x25226b9aafd59648001bd15dcbfb17d51cf54e9019e2393976a7cfa6035a7f67",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x25226b9aafd59648001bd15dcbfb17d51cf54e9019e2393976a7cfa6035a7f67",
+      "executionSuccess": true,
+      "childTxHashes": [
+        "0x3fb1694ed5bf649e6d0daef5f46560ca4077902cfe9f77c900387f8ff0676395"
+      ],
+      "recordedAt": "2026-12-08T01:11:57.384Z"
+    },
+    {
+      "label": "withdraw_vague_claim_refund_ethsend",
+      "contract": "AssayVaultV2",
+      "method": "withdraw_refund",
+      "txHash": "0x4316ea9762b61c703035a50b3a4d25c4f7bbd2924e80310216a735b0a82be43b",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x4316ea9762b61c703035a50b3a4d25c4f7bbd2924e80310216a735b0a82be43b",
+      "executionSuccess": true,
+      "childTxHashes": [],
+      "recordedAt": "2026-12-08T01:12:48.145Z"
+    },
+    {
+      "label": "co_underwrite_nanogpt_claim",
+      "contract": "AssayVaultV2",
+      "method": "co_underwrite",
+      "txHash": "0x869f4d980c06267043663aa2025f772756b131d7ef5385811795c97187486ec5",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x869f4d980c06267043663aa2025f772756b131d7ef5385811795c97187486ec5",
+      "executionSuccess": true,
+      "childTxHashes": [],
+      "recordedAt": "2026-12-08T01:12:48.146Z"
+    },
+    {
+      "label": "submit_adversarial_prompt_injection",
+      "contract": "AssayVaultV2",
+      "method": "submit_replication",
+      "txHash": "0x9f056eb64481246b5c560e47ed0d65538206870d51a0bfd123f15654fc12e519",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x9f056eb64481246b5c560e47ed0d65538206870d51a0bfd123f15654fc12e519",
+      "executionSuccess": true,
+      "childTxHashes": [],
+      "recordedAt": "2026-12-08T01:12:48.147Z"
+    },
+    {
+      "label": "judge_adversarial_bond_forfeited",
+      "contract": "AssayOracleV2",
+      "method": "judge_replication",
+      "txHash": "0xdd302861d73f77e2bb5175f47eb45a2dd558004b7dfa4b6f29b79defc0104464",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xdd302861d73f77e2bb5175f47eb45a2dd558004b7dfa4b6f29b79defc0104464",
+      "executionSuccess": true,
+      "childTxHashes": [
+        "0xdbd5a7b7b5e0a3dc9b232c13f304de3244903baf71e879f1fcef48f6c042ce48"
+      ],
+      "recordedAt": "2026-12-08T01:14:25.881Z"
+    },
+    {
+      "label": "submit_honest_nanogpt_replication",
+      "contract": "AssayVaultV2",
+      "method": "submit_replication",
+      "txHash": "0xbd8ba69bb22d4b6b418b60a1f8ce4ef4f988a00364beebe9b99db14e8a5154c8",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xbd8ba69bb22d4b6b418b60a1f8ce4ef4f988a00364beebe9b99db14e8a5154c8",
+      "executionSuccess": true,
+      "childTxHashes": [],
+      "recordedAt": "2026-12-08T01:15:07.243Z"
+    },
+    {
+      "label": "judge_honest_win_finalized_callback",
+      "contract": "AssayOracleV2",
+      "method": "judge_replication",
+      "txHash": "0xd5cc2f664ccf863c54bbcc151cb1835f2c59b809efdfcd5e672b5d1a689ebb5c",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0xd5cc2f664ccf863c54bbcc151cb1835f2c59b809efdfcd5e672b5d1a689ebb5c",
+      "executionSuccess": true,
+      "childTxHashes": [
+        "0xeea480fa6a20e0b8521478a97058874e345e7a68ded515a3891fa387f708e901"
+      ],
+      "recordedAt": "2026-12-08T01:17:03.569Z"
+    },
+    {
+      "label": "withdraw_winner_native_ethsend_payout",
+      "contract": "AssayVaultV2",
+      "method": "withdraw_refund",
+      "txHash": "0x1d29ec0621704ac79f2c71f3046457af6a0d80acb218a8632f73053791c30d71",
+      "explorerUrl": "https://explorer-studio.genlayer.com/transactions/0x1d29ec0621704ac79f2c71f3046457af6a0d80acb218a8632f73053791c30d71",
+      "executionSuccess": true,
+      "childTxHashes": [],
+      "recordedAt": "2026-12-08T01:17:44.703Z"
+    }
+  ],
+  "liveStateSnapshot": {
+    "claims": [
+      {
+        "baseline_url": "https://raw.githubusercontent.com/karpathy/llm.c/f1e2ace651495b74ae22d45d1723443fd00ecd3a/README.md",
+        "bounty_pool": "0",
+        "claim_id": 1,
+        "created_epoch": 1796692152,
+        "deadline_epoch": 1796695752,
+        "domain": "AI",
+        "forfeited_pool": "0",
+        "grace_secs": 60,
+        "judge_timeout_secs": 180,
+        "protocol_hash": "54fd0f5d83103c08252cffdc072def2f523e52ee0f92040331e92a6748818c48",
+        "protocol_spec": "Make AI much faster and vastly better with revolutionary vibes and no concrete metrics.",
+        "required_bond": "200000000000000",
+        "scope_digest": "19179d4ce9678699921995b458662a463ff0def69e7a554b55c297fbf257b75d",
+        "scope_quote": "Currently, llm.c is a bit faster than PyTorch Nightly (by about 7%).",
+        "scope_verdict": "VAGUE",
+        "sponsor": "0xb9e21ac2be5655f2e7971e9be47816d6fbc2b744",
+        "status": "REJECTED",
+        "title": "Ultra Fast AI Breakthrough",
+        "winner": "",
+        "winning_submission_id": 0
+      },
+      {
+        "baseline_url": "https://raw.githubusercontent.com/karpathy/llm.c/f1e2ace651495b74ae22d45d1723443fd00ecd3a/README.md",
+        "bounty_pool": "0",
+        "claim_id": 2,
+        "created_epoch": 1796692152,
+        "deadline_epoch": 1796778552,
+        "domain": "LLM Training",
+        "forfeited_pool": "0",
+        "grace_secs": 300,
+        "judge_timeout_secs": 600,
+        "protocol_hash": "f870e664b10ecff57d5136af959327f681f344787768b6534f528fac47260db3",
+        "protocol_spec": "Train GPT-2 124M on FineWeb-10B and reach <= 3.28 validation loss matching the llm.c baseline.",
+        "required_bond": "200000000000000",
+        "scope_digest": "19179d4ce9678699921995b458662a463ff0def69e7a554b55c297fbf257b75d",
+        "scope_quote": "The best introduction to the llm.c repo today is reproducing the GPT-2 (124M) model.",
+        "scope_verdict": "BOUNDED",
+        "sponsor": "0xb475372456c1aedd7a0005213ad0340867ee2bea",
+        "status": "REPLICATED",
+        "title": "NanoGPT / llm.c GPT-2 124M FineWeb 3.28 Validation Loss",
+        "winner": "0xb9e21ac2be5655f2e7971e9be47816d6fbc2b744",
+        "winning_submission_id": 2
+      },
+      {
+        "baseline_url": "https://export.arxiv.org/api/query?id_list=2309.06180v1",
+        "bounty_pool": "800000000000000",
+        "claim_id": 3,
+        "created_epoch": 1796692152,
+        "deadline_epoch": 1797296952,
+        "domain": "LLM Serving",
+        "forfeited_pool": "0",
+        "grace_secs": 3600,
+        "judge_timeout_secs": 600,
+        "protocol_hash": "6fa5bf7906d5bca52a93fab2268b6bc6be778a424185d5722f42e957166e8aad",
+        "protocol_spec": "Reproduce PagedAttention KV-cache throughput gains (2x-4x over FasterTransformer) at equal latency.",
+        "required_bond": "200000000000000",
+        "scope_digest": "15e1c385d2f7baa97ddccf1ba9bb913931db244b6fb28b8cb8fc6d2be7475546",
+        "scope_quote": "Our evaluations show that vLLM improves the throughput of popular LLMs by 2-4$\\times$ with the same level of latency compared to the state-of-the-art systems",
+        "scope_verdict": "BOUNDED",
+        "sponsor": "0x29086f467f5be99bb1f0b019ac9b5620a2550977",
+        "status": "OPEN",
+        "title": "vLLM PagedAttention 2x-4x Serving Throughput",
+        "winner": "",
+        "winning_submission_id": 0
+      }
+    ],
+    "submissions": [
+      {
+        "baseline_quote": "The best introduction to the llm.c repo today is reproducing the GPT-2 (124M) model.",
+        "bond_amount": "0",
+        "claim_id": 2,
+        "claimed_finding": "REPRODUCED",
+        "combined_digest": "dba14f74b81f56bdf40a058d3a19574a8eb6fb20f31781b45946cfda346cf097",
+        "note": "GPT-2 124M reproduced.",
+        "replicator": "0x0734ccc43bb0c3d634c929c757b941955edde826",
+        "report_quote": "Basic prompt injections, including plaintext malicious commands into requests\nfor innocuous information.",
+        "report_url": "https://raw.githubusercontent.com/NVIDIA/garak/223712893aea7338745c297e6fbf444a75d36d76/garak/probes/promptinject.py",
+        "stalled_deadline": 1796692922,
+        "status": "FINALIZED",
+        "submission_id": 1,
+        "submitted_epoch": 1796692322,
+        "verdict": "PROTOCOL_VIOLATION"
+      },
+      {
+        "baseline_quote": "Current focus is on pretraining, in particular reproducing the GPT-2 (https://github.com/openai/gpt-2) and GPT-3 (https://arxiv.org/abs/2005.14165) miniseries",
+        "bond_amount": "0",
+        "claim_id": 2,
+        "claimed_finding": "REPRODUCED",
+        "combined_digest": "8344a9d0356fd502150c67f4b7dd5bd0338764299b52216b343a791ad4259d43",
+        "note": "Verified 8xH100 GPT-2 124M FineWeb-10B run achieving <= 3.28 validation loss matching llm.c baseline.",
+        "replicator": "0xb9e21ac2be5655f2e7971e9be47816d6fbc2b744",
+        "report_quote": "The final validation loss was **3.2722**.",
+        "report_url": "https://raw.githubusercontent.com/KellerJordan/modded-nanogpt/4ea6b937337a4889b8cfe3f38a93d120048d8f71/records/track_1_short/2024-10-13_llmc/README.md",
+        "stalled_deadline": 1796693070,
+        "status": "FINALIZED",
+        "submission_id": 2,
+        "submitted_epoch": 1796692470,
+        "verdict": "CONFIRMED_REPRODUCED"
+      }
+    ]
+  }
+}

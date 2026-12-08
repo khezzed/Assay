@@ -12,3 +12,5 @@ deploy/.keys.json
 *.tsbuildinfo
 
 .vercel
+
+deploy/state_v2.local.json
